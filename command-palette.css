@@ -1,10 +1,10 @@
 /* Native dialog keeps tab order, focus restoration and page overlays contained. */
 #ghl-utils-quick-nav-overlay {
-  --ghl-ink: #152b37;
-  --ghl-muted: #506573;
-  --ghl-pine: #115e52;
-  --ghl-line: #dce6e4;
-  --ghl-mint: #e5f5ef;
+  --ghl-ink: #151513;
+  --ghl-muted: #555550;
+  --ghl-accent: #a3340d;
+  --ghl-line: #deddd5;
+  --ghl-selected: #ffede5;
   --ghl-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   position: fixed;
   inset: 0;
@@ -14,8 +14,8 @@
   margin: min(14dvh, 112px) auto auto;
   padding: 0;
   background: white;
-  border: 1px solid #c6d5d2;
-  border-radius: 16px;
+  border: 1px solid #cecdc6;
+  border-radius: 10px;
   box-shadow: 0 24px 80px #101f3040, 0 6px 18px #101f3026;
   overflow: hidden;
   color: var(--ghl-ink);
@@ -25,21 +25,24 @@
   font: 14px/1.4 system-ui, sans-serif;
 }
 #ghl-utils-quick-nav-overlay[open] { display: flex; flex-direction: column; }
-#ghl-utils-quick-nav-overlay::backdrop { background: rgb(10 30 43 / 40%); backdrop-filter: blur(3px); }
+#ghl-utils-quick-nav-overlay::backdrop { background: rgb(21 21 19 / 40%); backdrop-filter: blur(3px); }
 #ghl-utils-quick-nav-overlay, #ghl-utils-quick-nav-overlay * { box-sizing: border-box; }
 #ghl-utils-quick-nav-overlay [hidden], #ghl-utils-quick-nav-overlay :is(#ghl-command-status,#ghl-utils-search-results-container):empty { display: none; }
 #ghl-utils-quick-nav-overlay .ghl-bar,
 #ghl-utils-quick-nav-overlay .ghl-entry,
 #ghl-utils-quick-nav-overlay .ghl-hints { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-#ghl-utils-quick-nav-overlay .ghl-bar { padding: 16px 20px 14px; }
+#ghl-utils-quick-nav-overlay .ghl-bar { padding: 14px 20px; background: #151513; color: #fff; margin-bottom: 14px; }
+#ghl-utils-quick-nav-overlay .ghl-by { color: #d7d5ce; font-size: 12px; font-weight: 400; letter-spacing: 0; }
+#ghl-utils-quick-nav-overlay .ghl-bar .ghl-location { color: #d7d5ce; }
+@media(max-width:460px) { #ghl-utils-quick-nav-overlay .ghl-by { display:none } }
 #ghl-utils-quick-nav-overlay .ghl-bar strong { white-space: nowrap; font-size: 15px; letter-spacing: -.03em; }
 #ghl-utils-quick-nav-overlay .ghl-mark {
   display: grid;
   place-items: center;
   flex: 0 0 24px;
   height: 24px;
-  background: var(--ghl-pine);
-  color: white;
+  background: #f05123;
+  color: #000;
   font: bold 18px/1 var(--ghl-mono);
   border-radius: 6px;
 }
@@ -56,33 +59,33 @@
   display: inline-block;
   color: var(--ghl-muted);
   background: #fff;
-  border: 1px solid #cedbd8;
+  border: 1px solid #cecdc6;
   border-radius: 5px;
   font: 12px/1.5 var(--ghl-mono);
   padding: 0 5px;
   text-transform: none;
-  box-shadow: 0 1px #e1e7e5;
+  box-shadow: 0 1px #e6e5df;
   margin: 0 1px;
 }
 #ghl-utils-quick-nav-overlay .ghl-close { cursor: pointer; padding: 3px 7px; }
-#ghl-utils-quick-nav-overlay .ghl-close:hover { background: var(--ghl-mint); }
+#ghl-utils-quick-nav-overlay .ghl-close:hover { background: var(--ghl-selected); }
 #ghl-utils-quick-nav-overlay .ghl-entry {
   border: 1px solid var(--ghl-line);
   border-radius: 9px;
   margin: 0 16px 10px;
   padding: 0 14px;
-  color: var(--ghl-pine);
+  color: var(--ghl-accent);
 }
 #ghl-utils-quick-nav-overlay .ghl-entry:focus-within {
-  border-color: #217867;
-  box-shadow: 0 0 0 3px #e6f5f0;
+  border-color: #b63710;
+  box-shadow: 0 0 0 3px #ffe9de;
 }
 #ghl-utils-quick-nav-overlay input {
   appearance: none;
   background: white;
   display: block;
   color: var(--ghl-ink);
-  caret-color: var(--ghl-pine);
+  caret-color: var(--ghl-accent);
   flex: 1;
   width: auto;
   min-width: 0;
@@ -103,7 +106,7 @@
   padding: 0 10px 10px;
   min-height: 0;
   scrollbar-width: thin;
-  scrollbar-color: #bfd0cb white;
+  scrollbar-color: #cecdc6 white;
 }
 #ghl-utils-quick-nav-overlay .ghl-option {
   display: grid;
@@ -117,12 +120,12 @@
   cursor: pointer;
 }
 #ghl-utils-quick-nav-overlay .ghl-option[aria-selected=true] {
-  background: var(--ghl-mint);
-  box-shadow: inset 3px 0 var(--ghl-pine);
+  background: var(--ghl-selected);
+  box-shadow: inset 3px 0 var(--ghl-accent);
 }
 #ghl-utils-quick-nav-overlay .ghl-option > * { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 #ghl-utils-quick-nav-overlay .ghl-option code {
-  color: var(--ghl-pine);
+  color: var(--ghl-accent);
   font: 600 14px/1.4 var(--ghl-mono);
   border: none;
   background: transparent;
@@ -136,7 +139,7 @@
 #ghl-utils-quick-nav-overlay .ghl-hints {
   padding: 12px 20px;
   border-top: 1px solid var(--ghl-line);
-  background: #f6faf9;
+  background: #f8f7f4;
   gap: 14px;
   color: var(--ghl-muted);
   font-size: 12px;
@@ -145,7 +148,7 @@
 #ghl-utils-quick-nav-overlay .ghl-hints span { white-space: nowrap; }
 #ghl-utils-quick-nav-overlay .ghl-actions, #ghl-utils-id-context {
   position: absolute;
-  border: 1px solid #cedad7;
+  border: 1px solid #cecdc6;
   border-radius: 9px;
   padding: 5px;
   box-shadow: 0 8px 30px #102c3730;
@@ -161,15 +164,15 @@
   background: transparent;
   border-radius: 6px;
   padding: 8px 12px;
-  color: #152b37;
+  color: #151513;
   text-align: left;
   font: 13px/1.4 system-ui,sans-serif;
   cursor: pointer;
 }
-#ghl-utils-quick-nav-overlay .ghl-actions button:hover, #ghl-utils-id-context button:hover { background: #e5f5ef; }
-a.ghl-utils-id-link { color: #115e52; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#ghl-utils-quick-nav-overlay .ghl-actions button:hover, #ghl-utils-id-context button:hover { background: #ffede5; }
+a.ghl-utils-id-link { color: #a3340d; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 #ghl-utils-audit-btn, #ghl-utils-contact-filter-indicator {
-  background: #115e52;
+  background: #a3340d;
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -183,7 +186,7 @@ a.ghl-utils-id-link { color: #115e52; cursor: pointer; text-decoration: underlin
   z-index: 99999;
   right: 20px;
   top: 80px;
-  box-shadow: 0 3px 12px #152b371f;
+  box-shadow: 0 3px 12px #1515131f;
 }
 #ghl-utils-contact-filter-indicator { top: auto; bottom: 80px; }
 @media (max-width: 550px) {

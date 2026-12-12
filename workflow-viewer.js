@@ -199,13 +199,13 @@ function displayWorkflowAnalysis(analysis) {
       analysis.aiAnalysis
         ? `
     <!-- AI Analysis -->
-    <div class="ghl-wf-section" style="background: #ecf8f4; border-left: 4px solid #115e52;">
-      <div class="ghl-wf-section-title" style="color: #115e52;">
+    <div class="ghl-wf-section" style="background: #fff3ef; border-left: 4px solid #a3340d;">
+      <div class="ghl-wf-section-title" style="color: #a3340d;">
         AI analysis
       </div>
 
       <div style="margin-bottom: 16px;">
-        <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #115e52;">Flow Explanation</div>
+        <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #a3340d;">Flow Explanation</div>
         <div style="background: white; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; color: #334155;">
           ${escapeHtml(analysis.aiAnalysis.flowExplanation)}
         </div>

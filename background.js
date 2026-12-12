@@ -64,7 +64,7 @@ async function showCommandError(tab, message) {
         const toast = document.createElement('div');
         toast.setAttribute('role', 'status');
         toast.textContent = text;
-        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:2147483647;background:#102a36;color:white;border-radius:8px;padding:12px 16px;font:14px/1.5 system-ui,sans-serif';
+        toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:2147483647;background:#151513;color:white;border-radius:8px;padding:12px 16px;font:14px/1.5 system-ui,sans-serif';
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 3500);
       },

@@ -5,7 +5,7 @@
   top: 0;
   right: 0;
   width: min(450px, 100vw);
-  color: #102a36;
+  color: #151513;
   line-height: 1.45;
   overflow-wrap: anywhere;
   height: 100vh;
@@ -25,7 +25,8 @@
 }
 
 .ghl-wf-header {
-  background: #115e52;
+  background: #151513;
+  border-bottom: 3px solid #f05123;
   color: white;
   padding: 16px 20px;
   display: flex;
@@ -88,13 +89,13 @@
   align-items: center;
   justify-content: center;
   padding: 40px;
-  color: #53656a;
+  color: #555550;
   font-size: 14px;
 }
 
 .ghl-wf-spinner {
   border: 3px solid #f3f3f3;
-  border-top: 3px solid #115e52;
+  border-top: 3px solid #a3340d;
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -130,18 +131,18 @@
 .ghl-wf-section-title {
   font-size: 14px;
   font-weight: 600;
-  color: #102a36;
+  color: #151513;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #d7e5e2;
+  border-bottom: 1px solid #dbd9d2;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .ghl-wf-badge {
-  background: #def2ea;
-  color: #115e52;
+  background: #ffede5;
+  color: #a3340d;
   padding: 2px 8px;
   border-radius: 12px;
   font-size: 11px;
@@ -167,11 +168,11 @@
 
 .ghl-wf-info-label {
   font-weight: 500;
-  color: #53656a;
+  color: #555550;
 }
 
 .ghl-wf-info-value {
-  color: #102a36;
+  color: #151513;
   font-weight: 500;
 }
 
@@ -206,25 +207,25 @@
   background: #f8f9fa;
   border-radius: 6px;
   font-size: 13px;
-  border-left: 3px solid #115e52;
+  border-left: 3px solid #a3340d;
 }
 
 .ghl-wf-list-item-title {
   font-weight: 600;
-  color: #102a36;
+  color: #151513;
   margin-bottom: 4px;
 }
 
 .ghl-wf-list-item-detail {
   font-size: 12px;
-  color: #53656a;
+  color: #555550;
   margin-top: 4px;
 }
 
 .ghl-wf-tag {
   display: inline-block;
-  background: #def2ea;
-  color: #115e52;
+  background: #ffede5;
+  color: #a3340d;
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 12px;
@@ -233,7 +234,7 @@
 }
 
 .ghl-wf-empty {
-  color: #647577;
+  color: #585852;
   font-size: 13px;
   font-style: italic;
   padding: 8px;
@@ -257,8 +258,8 @@
 
 .ghl-wf-action-type {
   font-size: 11px;
-  background: #def2ea;
-  color: #115e52;
+  background: #ffede5;
+  color: #a3340d;
   padding: 3px 8px;
   border-radius: 10px;
   font-weight: 600;
@@ -267,19 +268,19 @@
 
 .ghl-wf-action-name {
   font-weight: 600;
-  color: #102a36;
+  color: #151513;
 }
 
 .ghl-wf-action-id {
   font-size: 11px;
-  color: #647577;
+  color: #585852;
   font-family: monospace;
 }
 
 .ghl-wf-toggle {
   background: none;
   border: none;
-  color: #115e52;
+  color: #a3340d;
   font-size: 12px;
   cursor: pointer;
   padding: 4px 8px;
@@ -289,7 +290,7 @@
 }
 
 .ghl-wf-toggle:hover {
-  background: #def2ea;
+  background: #ffede5;
 }
 
 .ghl-wf-collapsible {
@@ -310,7 +311,7 @@
 }
 
 .ghl-wf-summary-card {
-  background: #f4faf8;
+  background: #f8f7f4;
   padding: 16px;
   border-radius: 8px;
   text-align: center;
@@ -320,13 +321,13 @@
 .ghl-wf-summary-number {
   font-size: 28px;
   font-weight: 700;
-  color: #115e52;
+  color: #a3340d;
   display: block;
 }
 
 .ghl-wf-summary-label {
   font-size: 12px;
-  color: #53656a;
+  color: #555550;
   text-transform: uppercase;
   font-weight: 600;
   margin-top: 4px;
@@ -342,7 +343,7 @@
 }
 
 .ghl-wf-content::-webkit-scrollbar-thumb {
-  background: #115e52;
+  background: #a3340d;
   border-radius: 4px;
 }
 

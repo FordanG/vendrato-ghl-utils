@@ -83,7 +83,7 @@
     dialog.setAttribute('aria-label', 'GHL Utils command palette');
     dialog.innerHTML = `
       <div class="ghl-bar">
-        <span class="ghl-mark" aria-hidden="true">/</span><strong>GHL Utils</strong>
+        <span class="ghl-mark" aria-hidden="true">/</span><strong>GHL Utils <span class="ghl-by">by Vendrato</span></strong>
         <span class="ghl-location"></span>
         <button type="button" class="ghl-close" aria-label="Close palette">Esc</button>
       </div>

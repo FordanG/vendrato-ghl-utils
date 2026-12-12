@@ -52,4 +52,4 @@ Load `build-system/dist` as an unpacked extension to test the packaged files. Fo
 
 Issues and pull requests are welcome. Include browser and extension versions, steps to reproduce and a minimal synthetic example. Keep keys, personal records and real account identifiers out of public issues. Report sensitive problems through [support](https://ghlutils.com/support.html).
 
-Created by [Vendrato](https://vendrato.com/). Inspired by the keyboard-driven workflow of [SN Utils](https://snutils.com/). Independent project with no HighLevel affiliation or endorsement. [MIT license](LICENSE).
+Created by [Vendrato](https://vendrato.com/). Inspired by the keyboard-driven workflow of [SN Utils](https://snutils.com/). Independent project with no HighLevel affiliation or endorsement. [MIT license](LICENSE). The Vendrato name and brand marks identify the original publisher. The license does not grant trademark rights.

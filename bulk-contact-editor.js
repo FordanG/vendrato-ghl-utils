@@ -179,7 +179,7 @@ function showBulkEditButton() {
     position: fixed;
     bottom: 20px;
     right: 80px;
-    background: #115e52;
+    background: #151513;
     color: white;
     padding: 14px 24px;
     border: none;
@@ -189,7 +189,7 @@ function showBulkEditButton() {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     cursor: pointer;
     z-index: 99999998;
-    box-shadow: 0 4px 16px rgba(17, 94, 82, 0.4);
+    box-shadow: 0 4px 16px rgba(160, 55, 16, 0.4);
     display: flex;
     align-items: center;
     transition: all 0.3s ease;
@@ -198,12 +198,12 @@ function showBulkEditButton() {
 
   button.addEventListener('mouseenter', () => {
     button.style.transform = 'translateY(-2px)';
-    button.style.boxShadow = '0 6px 20px rgba(17, 94, 82, 0.5)';
+    button.style.boxShadow = '0 6px 20px rgba(160, 55, 16, 0.5)';
   });
 
   button.addEventListener('mouseleave', () => {
     button.style.transform = 'translateY(0)';
-    button.style.boxShadow = '0 4px 16px rgba(17, 94, 82, 0.4)';
+    button.style.boxShadow = '0 4px 16px rgba(160, 55, 16, 0.4)';
   });
 
   button.addEventListener('click', () => {
@@ -278,7 +278,7 @@ async function openBulkEditModal() {
         <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 10px;">
           <span>Bulk edit ${selected.length} contacts</span>
           <span style="
-            background: #115e52;
+            background: #151513;
             color: white;
             padding: 3px 8px;
             border-radius: 4px;
@@ -401,7 +401,7 @@ async function openBulkEditModal() {
         <button id="ghl-utils-apply-btn" style="
           padding: 10px 20px;
           border: none;
-          background: #115e52;
+          background: #151513;
           color: white;
           border-radius: 6px;
           font-size: 14px;
@@ -420,7 +420,7 @@ async function openBulkEditModal() {
         ">
           <div id="ghl-utils-progress-bar" style="
             height: 100%;
-            background: #115e52;
+            background: #151513;
             width: 0%;
             transition: width 0.3s ease;
           "></div>

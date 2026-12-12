@@ -125,7 +125,7 @@ function addInspectorButton() {
     right: 24px;
     z-index: 999998;
     padding: 12px 20px;
-    background: #115e52;
+    background: #151513;
     color: white;
     border: none;
     border-radius: 8px;
@@ -133,7 +133,7 @@ function addInspectorButton() {
     font-weight: 500;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(17, 94, 82, 0.4);
+    box-shadow: 0 4px 16px rgba(160, 55, 16, 0.4);
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
@@ -156,12 +156,12 @@ function addInspectorButton() {
   // Hover effects
   button.addEventListener('mouseenter', () => {
     button.style.transform = 'translateY(-2px)';
-    button.style.boxShadow = '0 6px 20px rgba(17, 94, 82, 0.5)';
+    button.style.boxShadow = '0 6px 20px rgba(160, 55, 16, 0.5)';
   });
 
   button.addEventListener('mouseleave', () => {
     button.style.transform = 'translateY(0)';
-    button.style.boxShadow = '0 4px 16px rgba(17, 94, 82, 0.4)';
+    button.style.boxShadow = '0 4px 16px rgba(160, 55, 16, 0.4)';
   });
 
   button.addEventListener('click', openFieldInspector);
@@ -233,8 +233,8 @@ function setupListViewClickHandlers() {
       // Add hover effect
       const svgIcon = eyeIcon.querySelector('svg');
       eyeIcon.addEventListener('mouseenter', () => {
-        eyeIcon.style.background = '#115e52';
-        eyeIcon.style.borderColor = '#115e52';
+        eyeIcon.style.background = '#a3340d';
+        eyeIcon.style.borderColor = '#a3340d';
         if (svgIcon) svgIcon.style.stroke = 'white';
       });
 
@@ -290,7 +290,7 @@ function setupListViewClickHandlers() {
         // Add hover effect
         const svgIcon = inspectBtn.querySelector('svg');
         inspectBtn.addEventListener('mouseenter', () => {
-          inspectBtn.style.background = '#115e52';
+          inspectBtn.style.background = '#a3340d';
           inspectBtn.style.color = 'white';
           if (svgIcon) svgIcon.style.stroke = 'white';
         });
@@ -343,7 +343,7 @@ function setupListViewClickHandlers() {
         // Add hover effect
         const auditSvgIcon = auditBtn.querySelector('svg');
         auditBtn.addEventListener('mouseenter', () => {
-          auditBtn.style.background = '#115e52';
+          auditBtn.style.background = '#a3340d';
           auditBtn.style.color = 'white';
           if (auditSvgIcon) auditSvgIcon.style.stroke = 'white';
         });
@@ -502,7 +502,7 @@ async function openFieldInspector() {
   panel.innerHTML = `
     <div style="
       padding: 12px 16px;
-      background: #115e52;
+      background: #151513;
       color: white;
       display: flex;
       justify-content: space-between;
@@ -605,7 +605,7 @@ async function openFieldInspector() {
         <div style="
           width: 32px;
           height: 32px;
-          border: 3px solid #115e52;
+          border: 3px solid #a3340d;
           border-radius: 50%;
           border-top-color: transparent;
           animation: spin 1s linear infinite;
@@ -645,7 +645,7 @@ async function openFieldInspector() {
 
   // Focus and border effect for search
   searchInput.addEventListener('focus', () => {
-    searchInput.style.borderColor = '#115e52';
+    searchInput.style.borderColor = '#a3340d';
   });
   searchInput.addEventListener('blur', () => {
     searchInput.style.borderColor = '#e5e7eb';
@@ -659,7 +659,7 @@ async function openFieldInspector() {
   // Function to update toggle visual state
   const updateToggleState = (isChecked) => {
     if (isChecked) {
-      toggleSwitch.style.background = '#115e52';
+      toggleSwitch.style.background = '#a3340d';
       toggleSlider.style.transform = 'translateX(20px)';
     } else {
       toggleSwitch.style.background = '#d1d5db';
@@ -912,8 +912,8 @@ function displayContactFields() {
   // Render categories
   let html = `
     <div style="
-      background: #ecf8f4;
-      border: 1px solid #9ccdbf;
+      background: #fff3ef;
+      border: 1px solid #f09070;
       border-radius: 6px;
       padding: 10px 12px;
       margin-bottom: 12px;
@@ -925,7 +925,7 @@ function displayContactFields() {
         width: 42px;
         height: 42px;
         border-radius: 50%;
-        background: #115e52;
+        background: #151513;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -935,7 +935,7 @@ function displayContactFields() {
         flex-shrink: 0;
       ">${score.percentage}%</div>
       <div style="flex: 1; min-width: 0;">
-        <div style="font-size: 12px; font-weight: 600; color: #115e52;">
+        <div style="font-size: 12px; font-weight: 600; color: #a3340d;">
           Data Quality: ${score.filled}/${score.total} fields
         </div>
       </div>

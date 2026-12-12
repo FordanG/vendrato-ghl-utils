@@ -6,7 +6,7 @@ GHL Utils is an independent, open-source extension from Vendrato. HighLevel does
 
 | Field | Value |
 | --- | --- |
-| Name | GHL Utils |
+| Name | GHL Utils by Vendrato |
 | Developer | Vendrato |
 | Language | English |
 | Suggested category | Workflow & Planning |

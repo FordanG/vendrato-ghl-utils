@@ -1,4 +1,4 @@
-:root{--ink:#142e30;--pine:#115e52;--muted:#506663;--line:#d7e1de;--mint:#e1f5eb}
+:root{--ink:#151513;--accent:#a3340d;--muted:#555550;--line:#dbd9d2;--selected:#ffe8df}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;width:404px;color:var(--ink);background:white;font:14px/1.4 system-ui,sans-serif;max-height:595px;overflow:auto}
@@ -8,18 +8,18 @@ h1,h2,h3{font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0}
 h1{font-size:19px;margin-right:auto}
 h2{font-size:18px}h3{font-size:16px;margin:18px 0 8px}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none;display:block}
-a{color:var(--pine);font-weight:500}
-button,select,input{color:inherit;font:inherit;background:white;border:1px solid #b9cbc6;border-radius:7px;min-height:36px;padding:7px 11px}
+a{color:var(--accent);font-weight:500}
+button,select,input{color:inherit;font:inherit;background:white;border:1px solid #c6c4bc;border-radius:7px;min-height:36px;padding:7px 11px}
 button{font-weight:500;cursor:pointer}
-button:hover,.option:hover{background:#f3f7f6}
-button.primary{background:var(--pine);color:white;border-color:var(--pine)}
-button.primary:hover{background:#0a473e}
+button:hover,.option:hover{background:#f5f4f0}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover{background:#762405}
 button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:2px solid #0b8370;outline-offset:2px}
+:focus-visible{outline:2px solid #c04018;outline-offset:2px}
 #settingsBtn{padding:7px}
 main{padding:0 16px 14px}
 #place{justify-content:space-between;font-size:12px;color:var(--muted);padding:12px 0}
-code{font:500 13px ui-monospace,Menlo,monospace;color:var(--pine)}
+code{font:500 13px ui-monospace,Menlo,monospace;color:var(--accent)}
 #currentLocation{overflow:hidden;text-overflow:ellipsis;max-width:65%;white-space:nowrap}
 #searchInput{width:100%;font-size:15px;min-width:0;min-height:42px}
 #goButton{padding-inline:18px;min-height:42px}
@@ -27,14 +27,14 @@ code{font:500 13px ui-monospace,Menlo,monospace;color:var(--pine)}
 #actions button{margin-top:10px;font-size:13px}
 #suggestions{margin:12px -4px;max-height:294px;overflow:auto;scroll-padding:4px}
 .option{display:grid;grid-template-columns:128px 1fr 24px;gap:4px;align-items:center;cursor:pointer;padding:10px 8px;border-radius:7px;min-height:42px;font-size:13px}
-.option[aria-selected=true]{background:var(--mint);font-weight:500}
+.option[aria-selected=true]{background:var(--selected);font-weight:500}
 .option code{font-size:14px;overflow-wrap:anywhere}
 .option kbd{justify-self:end}
 footer{color:var(--muted);font-size:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
 kbd{padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:#fff;font:12px system-ui}
 p{color:var(--muted);font-size:13px;margin:8px 0 12px;line-height:1.48}
 p:empty{display:none}
-#shortcutMessage,#settingsMessage,#exportProgress,#error{margin:10px 0 0;color:var(--pine);font-weight:500;font-size:13px}
+#shortcutMessage,#settingsMessage,#exportProgress,#error{margin:10px 0 0;color:var(--accent);font-weight:500;font-size:13px}
 #error,#shortcutMessage.problem,#settingsMessage.problem{color:#9a321d}
 .heading,.saved-row{justify-content:space-between}
 .heading{margin-bottom:8px}
@@ -43,8 +43,16 @@ label input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0;fo
 .pair>*{flex:1;min-width:0}
 .pair label{margin-bottom:0}
 label.check{display:flex;gap:8px;align-items:center}
-[type=checkbox]{accent-color:var(--pine);min-height:0;width:16px;height:16px;margin:0}
+[type=checkbox]{accent-color:var(--accent);min-height:0;width:16px;height:16px;margin:0}
 #exportAllWorkflows{margin-top:16px}
 #saved{max-height:142px;overflow:auto}
 .saved-row{padding:6px 0;border-bottom:1px solid var(--line)}
-.saved-row button:first-child{border:none;min-width:0;overflow-wrap:anywhere;text-align:left;color:var(--pine)}
+.saved-row button:first-child{border:none;min-width:0;overflow-wrap:anywhere;text-align:left;color:var(--accent)}
+header{background:#151513;color:white}
+header img{width:32px;height:32px}
+header h1 small{display:block;font-size:11px;color:#d7d5ce;font-weight:400;letter-spacing:0;margin-top:2px}
+header button{background:#292927;border-color:#565653}
+header button:hover{background:#3b3b37}
+header button:focus-visible{outline-color:#f05123}
+button.primary{background:#f05123;border-color:#f05123;color:#000;font-weight:600}
+button.primary:hover{background:#ff754a}
