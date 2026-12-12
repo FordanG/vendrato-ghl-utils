@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GHL Utils</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="settings.js"></script>
+  <script defer src="commands.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img width="28" height="28" src="icons/icon48.png" alt="">
+    <h1>GHL Utils</h1>
+    <button id="shortcutsBtn">Shortcuts</button>
+    <button id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+  </header>
+  <main>
+    <div id="place"><span id="locationSource">Location</span><code id="currentLocation">Checking…</code></div>
+    <section id="home">
+      <div class="search">
+        <input id="searchInput" role="combobox" aria-label="Command, resource ID or HighLevel link" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="true" placeholder="Command, ID or HighLevel link" autocomplete="off" spellcheck="false" autofocus>
+        <button id="goButton" class="primary">Go</button>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div id="actions">
+        <button hidden id="openPageBuilder">Open in page builder</button>
+        <button hidden id="analyzeWorkflow">Analyze workflow</button>
+        <button hidden id="savePage">Save this page</button>
+      </div>
+      <div id="suggestions" role="listbox" aria-label="Commands"></div>
+      <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Select</span><span><kbd>Tab</kbd> Fill</span><span><kbd>Enter</kbd> Open</span><a href="https://ghlutils.com/guide.html" target="_blank" rel="noopener">Guide</a></footer>
+    </section>
+    <section id="shortcuts" hidden>
+      <div class="heading"><h2>Custom shortcuts</h2><button data-home>Back</button></div>
+      <div id="manager">
+        <p id="scope">Shortcuts stay on this device and only work in this location.</p>
+        <div id="saved"></div>
+        <form id="createShortcut">
+          <div class="pair">
+            <label>Shortcut name<input id="aliasName" autocomplete="off" placeholder="onboard" maxlength="25" required></label>
+            <label>Destination<select id="aliasType"></select></label>
+          </div>
+          <label>Resource ID or HighLevel link<input id="aliasID" required autocomplete="off" spellcheck="false"></label>
+          <button class="primary">Save shortcut</button>
+        </form>
+
+      </div>
+      <p id="shortcutMessage" role="status"></p>
+    </section>
+    <section id="settingsPanel" hidden>
+      <div class="heading"><h2>Settings</h2><button id="closeSettings" data-home>Back</button></div>
+      <form id="preferences">
+        <label>Fallback location ID<input id="locationIdInput" placeholder="Detected on HighLevel" autocomplete="off"></label>
+        <label>HighLevel access<select id="authMethodSelect"><option value="revex">Current sign-in</option><option value="pit">Private Integration Token</option></select></label>
+        <label id="pitFields" hidden>Private Integration Token<input id="apiKeyInput" type="password" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" id="quickNavToggle">In-page command palette</label>
+        <label class="check"><input type="checkbox" id="fieldInspectorToggle">Contact field inspector</label>
+        <label class="check"><input type="checkbox" id="aiAnalysisToggle">Include OpenAI analysis</label>
+        <p>If enabled, analysis and CSV exports send workflow JSON, including messages and any embedded data, to OpenAI. Your API key is billed separately. Only share data you have permission to send.</p>
+        <label id="aiFields" hidden>OpenAI API key<input id="openaiApiKeyInput" type="password" autocomplete="off"></label>
+        <p>Keys stay in local storage on this device. <a href="https://ghlutils.com/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+        <div class="pair"><button class="primary" id="saveSettings">Save settings</button><button type="button" id="cancelSettings" data-home>Cancel</button></div>
+      </form>
+      <p id="settingsMessage" role="status"></p>
+      <button id="exportAllWorkflows">Export all workflows to CSV</button>
+      <p id="exportProgress" role="status"></p>
+    </section>
+  </main>
+</body></html>

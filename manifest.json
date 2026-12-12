@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "GHL Utils",
+  "version": "1.4.0",
+  "description": "Free, open-source slash commands and custom shortcuts for GoHighLevel. Inspect contacts, review workflows and jump to resources.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.gohighlevel.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.gohighlevel.com/*"
+      ],
+      "js": [
+        "settings.js",
+        "utils.js",
+        "commands.js",
+        "revex-auth.js",
+        "api-wrapper.js",
+        "content.js",
+        "bulk-contact-editor.js",
+        "quick-navigation.js",
+        "contact-field-inspector.js",
+        "workflow-analyzer.js",
+        "workflow-viewer.js"
+      ],
+      "css": [
+        "command-palette.css",
+        "workflow-viewer.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "open-command-palette": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+K",
+        "mac": "Command+Shift+K"
+      },
+      "description": "Open GHL Utils command palette"
+    },
+    "open-page-builder": {
+      "suggested_key": {
+        "default": "Alt+Shift+B",
+        "mac": "Option+Shift+B"
+      },
+      "description": "Open current page in page builder"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none';"
+  },
+  "minimum_chrome_version": "106"
+}
