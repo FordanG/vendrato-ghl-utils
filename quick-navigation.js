@@ -190,6 +190,14 @@
       }
       action('Open', () => choose(row, false));
       action('Open in new tab', () => choose(row, true));
+      action('Copy link', async () => {
+        const url = C.buildUrl(row.type, row.id, ctx.locationId);
+        if (!url || !active()) return close();
+        try {
+          await navigator.clipboard.writeText(url);
+          message('Link copied');
+        } catch { message('Clipboard unavailable', true); }
+      });
       action('Copy ID', async () => {
         try {
           await navigator.clipboard.writeText(row.id);
@@ -219,7 +227,12 @@
           if (!stillCurrent()) return;
           try {
             const found = await searchByName(type, query, ctx.locationId, stillCurrent);
-            if (stillCurrent()) draw(found, found.length ? '' : 'No matches here. Try another name or paste the full ID.');
+            if (!stillCurrent()) return;
+            const sameName = found.length > 1 &&
+              found[0].title.toLowerCase() === found[1].title.toLowerCase();
+            draw(found, !found.length ? 'No matches here. Try another name or paste the full ID.'
+              : sameName ? 'Same name. Check the record details before opening.'
+              : 'Right-click a match to copy its link or ID.');
           } catch {
             if (stillCurrent()) draw([], 'Search unavailable. Check your HighLevel sign-in or paste the full ID.', true);
           }
@@ -374,8 +387,8 @@
       if (!C.validId(id) || (item.locationId && item.locationId !== locationId)) continue;
       const name = workflow ? item.name : item.contactName || [item.firstName, item.lastName].filter(Boolean).join(' ');
       const detail = workflow ? id : [item.email, item.phone].filter(Boolean).join(' · ') || id;
-      results.push({type, id, title: name || 'Untitled ' + (workflow ? 'workflow' : 'contact'), detail});
+      results.push({type, id, title: typeof name === 'string' && name.trim() || 'Untitled ' + (workflow ? 'workflow' : 'contact'), detail});
     }
-    return results;
+    return C.rankResults(results, query);
   }
 })();

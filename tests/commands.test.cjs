@@ -175,3 +175,11 @@ test('page shortcuts respect text editing, modifier keys, IME, and settings upda
   press('g');
   assert.equal(press('w'),true);
 });
+
+test('rank exact titles before prefixes, retaining server order within groups', () => {
+  const rows = ['New welcome', 'Welcome email', 'Old welcome', 'WELCOME', 'Welcome', 'Welcome call']
+    .map((title,id) => ({title,id}));
+  assert.deepEqual(C.rankResults(rows, ' welcome ').map(row=>row.id), [3,4,1,5,0,2]);
+  assert.equal(C.rankResults(rows, 'Welcome   CALL')[0].id, 5);
+  assert.equal(rows[0].id, 0);
+});

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GHL Utils by Vendrato",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Free, open-source slash commands and custom shortcuts for GoHighLevel. Inspect contacts, review workflows and jump to resources.",
   "permissions": [
     "activeTab",

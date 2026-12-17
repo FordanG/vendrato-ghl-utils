@@ -172,7 +172,18 @@
     return item.command + ' ' + arg;
   }
 
+  // Rank only the server's location-filtered results. Preserve server order for ties.
+  function rankResults(rows, query) {
+    const normalize = value => String(value).trim().replace(/\s+/g, ' ').toLowerCase();
+    const key = normalize(query);
+    const score = row => {
+      const title = normalize(row.title);
+      return title === key ? 0 : title.startsWith(key) ? 1 : 2;
+    };
+    return [...rows].sort((a, b) => score(a) - score(b));
+  }
+
   globalThis.GHLCommands = Object.freeze({
-    builtins, sections, validId, validAlias, context, resource, buildUrl, sectionUrl, parse, suggest, complete
+    builtins, sections, validId, validAlias, context, resource, buildUrl, sectionUrl, parse, suggest, complete, rankResults
   });
 })();
