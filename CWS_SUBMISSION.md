@@ -13,7 +13,7 @@ GHL Utils is an independent, open-source extension from Vendrato. HighLevel does
 | Homepage | [GHL Utils](https://ghlutils.com/) |
 | Support | [GHL Utils support](https://ghlutils.com/support.html) |
 | Privacy | [Privacy policy](https://ghlutils.com/privacy.html) |
-| Source | [FordanG/vendrato-ghl-utils](https://github.com/FordanG/vendrato-ghl-utils) |
+| Source | [vendratolab/vendrato-ghl-utils](https://github.com/vendratolab/vendrato-ghl-utils) |
 
 ### Short description
 

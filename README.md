@@ -2,7 +2,7 @@
 
 A free, open-source Chrome extension for people who build and maintain GoHighLevel accounts. Find a workflow, inspect a contact and open its audit history from the keyboard. No signup, activation or paywall.
 
-[Download the extension](https://github.com/FordanG/vendrato-ghl-utils/releases/latest) · [Installation guide](https://ghlutils.com/install.html) · [Command reference](https://ghlutils.com/guide.html) · [Privacy](https://ghlutils.com/privacy.html)
+[Download the extension](https://github.com/vendratolab/vendrato-ghl-utils/releases/latest) · [Installation guide](https://ghlutils.com/install.html) · [Command reference](https://ghlutils.com/guide.html) · [Privacy](https://ghlutils.com/privacy.html)
 
 ![GHL Utils workflow search with synthetic data](docs/command-search.png)
 
