@@ -36,16 +36,37 @@
   const validId = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
   const validAlias = name => typeof name === 'string' && /^[a-z][a-z0-9_-]{1,23}$/.test(name) && !reserved.has('/' + name);
 
+  // HighLevel sign-ins belong to one domain, so links stay on the domain in use.
+  // Content scripts only run on HighLevel or on a domain the user turned on.
+  // Elsewhere, approved white-label domains are supplied by GHLDomains.
+  const defaultHost = 'app.gohighlevel.com';
+  const pageHost = globalThis.location?.protocol === 'https:' ? globalThis.location.hostname : null;
+  let customHosts = new Set();
+  const validHost = host => typeof host === 'string' && host.length <= 253 &&
+    /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z](?:[a-z0-9-]*[a-z0-9])$/.test(host);
+  const officialHost = host => typeof host === 'string' && /^(?:[a-z0-9-]+\.)*gohighlevel\.com$/.test(host);
+  const allowedHost = host => officialHost(host) || (validHost(host) && (host === pageHost || customHosts.has(host)));
+  const setCustomHosts = hosts => { customHosts = new Set(hosts.filter(validHost)); };
+
+  // The domain of any plain HTTPS page, whether or not it is approved.
+  function siteHost(input) {
+    let url;
+    try { url = new URL(input); } catch { return null; }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    return validHost(url.hostname) ? url.hostname : null;
+  }
+
   function route(input) {
     if (typeof input !== 'string' || !/^https:\/\//i.test(input) || /[\\\s]/.test(input)) return null;
     // Reject dot segments before URL() silently normalizes them.
     if (/\/(?:\.|%2e){1,2}(?=\/|[?#]|$)/i.test(input)) return null;
     let url;
     try { url = new URL(input); } catch { return null; }
-    if (url.username || url.password || url.port || !/^(?:[a-z0-9-]+\.)*gohighlevel\.com$/.test(url.hostname)) return null;
+    const host = siteHost(input);
+    if (!host || !allowedHost(host)) return null;
     const match = url.pathname.match(/^\/(?:v2\/)?location\/([^/]+)(?:\/(.*))?$/);
     if (!match || !validId(match[1])) return null;
-    return {locationId: match[1], path: (match[2] || '').replace(/\/$/, ''), query: url.searchParams};
+    return {host, locationId: match[1], path: (match[2] || '').replace(/\/$/, ''), query: url.searchParams};
   }
 
   function context(input) {
@@ -57,6 +78,8 @@
     id ||= query.get('contactId');
     return {locationId, contactId: validId(id) ? id : null};
   }
+
+  const locationHost = input => route(input)?.host || null;
 
   function resource(input) {
     const current = route(input);
@@ -78,17 +101,17 @@
     return null;
   }
 
-  function buildUrl(type, id, locationId) {
-    if (typeof type !== 'string' || !Object.hasOwn(destinations, type) || !validId(id) || !validId(locationId)) return null;
-    const base = type === 'workflow' ? 'https://app.gohighlevel.com' : 'https://app.gohighlevel.com/v2';
+  function buildUrl(type, id, locationId, host = pageHost || defaultHost) {
+    if (typeof type !== 'string' || !Object.hasOwn(destinations, type) || !validId(id) || !validId(locationId) || !allowedHost(host)) return null;
+    const base = 'https://' + host + (type === 'workflow' ? '' : '/v2');
     const suffix = type === 'audit' ? '?documentId=' + id : '/' + id;
     return base + '/location/' + locationId + '/' + destinations[type] + suffix;
   }
 
-  function sectionUrl(command, locationId) {
+  function sectionUrl(command, locationId, host = pageHost || defaultHost) {
     const section = sections.find(item => names(item).includes(command));
-    if (!section || !validId(locationId)) return null;
-    return 'https://app.gohighlevel.com/v2/location/' + locationId + '/' + section.path;
+    if (!section || !validId(locationId) || !allowedHost(host)) return null;
+    return 'https://' + host + '/v2/location/' + locationId + '/' + section.path;
   }
 
   function commands(ctx) {
@@ -184,6 +207,6 @@
   }
 
   globalThis.GHLCommands = Object.freeze({
-    builtins, sections, validId, validAlias, context, resource, buildUrl, sectionUrl, parse, suggest, complete, rankResults
+    builtins, sections, validId, validAlias, validHost, officialHost, allowedHost, setCustomHosts, siteHost, locationHost, context, resource, buildUrl, sectionUrl, parse, suggest, complete, rankResults
   });
 })();

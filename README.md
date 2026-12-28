@@ -28,9 +28,13 @@ Open a workflow, click the extension icon and select **Save this page**. Save it
 
 The toolbar popup accepts IDs and supported links. Use the in-page palette to search by name. Ctrl+Shift+K (Mac Command+Shift+K) opens the palette. Alt+Shift+E (Mac Option+Shift+B) checks for a page builder, including on custom HTTPS pages.
 
+## White-label domains
+
+If your agency uses HighLevel on its own domain, open that site, click the extension icon and choose **Turn on**. Chrome asks for access to that one domain. The palette, inspector and workflow tools then work there, and links stay on your domain. Open **Settings** in the popup to turn a domain off again.
+
 ## Permissions and limitations
 
-The automatic tools run on HighLevel pages. Other HTTPS pages are checked for builder IDs only on explicit action. Search and edits use the current HighLevel session or a configured Private Integration Token. Review bulk changes carefully. They update records. Chrome may sync preferences and the last location ID. Local extension storage holds any API keys you supply and is not an encrypted vault.
+The automatic tools run on HighLevel pages and on white-label domains you turn on. Opening the popup on another HTTPS page checks it for the HighLevel app and builder IDs. Nothing else runs there. Search and edits use the current HighLevel session or a configured Private Integration Token. Review bulk changes carefully. They update records. Chrome may sync preferences, the last location ID and its domain. Local extension storage holds any API keys you supply and is not an encrypted vault.
 
 Optional OpenAI analysis is disabled by default. Enabling and running it can send workflow JSON to OpenAI and incur usage charges. Only enable it if you have permission to share the workflow contents. CSV exports may contain sensitive data.
 
@@ -46,7 +50,7 @@ node build-system/build.js
 GHL_TEST_DIR=build-system/dist node --test tests/*.test.cjs
 ```
 
-Load `build-system/dist` as an unpacked extension to test the packaged files. For the optional isolated browser test, install Playwright locally, run `npx playwright install chromium`, and run `node tests/browser.cjs` and `node tests/browser-editing.cjs`. They intercept HighLevel requests and use only sample records.
+Load `build-system/dist` as an unpacked extension to test the packaged files. For the optional isolated browser test, install Playwright locally, run `npx playwright install chromium`, and run `node tests/browser.cjs`, `node tests/browser-editing.cjs` and `node tests/browser-domains.cjs`. They intercept HighLevel requests and use only sample records.
 
 ## Contribute
 

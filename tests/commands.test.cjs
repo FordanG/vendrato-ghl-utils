@@ -183,3 +183,19 @@ test('rank exact titles before prefixes, retaining server order within groups', 
   assert.equal(C.rankResults(rows, 'Welcome   CALL')[0].id, 5);
   assert.equal(rows[0].id, 0);
 });
+
+test('white-label links work only for approved domains and stay on the chosen domain', () => {
+  const link = 'https://crm.agency.example/v2/location/' + locationId + '/contacts/detail/abc';
+  assert.equal(C.resource(link), null);
+  assert.equal(C.buildUrl('contact', 'abc', locationId, 'crm.agency.example'), null);
+  C.setCustomHosts(['crm.agency.example', '10.0.0.1', 'localhost', '*.example', 'bad/host']);
+  assert.deepEqual(C.resource(link), {type:'contact', id:'abc', locationId});
+  assert.equal(C.locationHost(link), 'crm.agency.example');
+  assert.equal(C.buildUrl('contact', 'abc', locationId, 'crm.agency.example'), link);
+  assert.ok(C.buildUrl('contact', 'abc', locationId).startsWith(host + '/'));
+  for (const bad of [link.replace('https', 'http'), link.replace('.example', '.example:8443'),
+    link.replace('crm.', 'x.crm.'), link.replace('.example', '.example.evil.test'),
+    link.replace('crm.agency.example', '10.0.0.1')]) assert.equal(C.resource(bad), null, bad);
+  C.setCustomHosts([]);
+  assert.equal(C.resource(link), null);
+});

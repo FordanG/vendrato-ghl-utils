@@ -21,3 +21,13 @@ function readGhlBuilderIds() {
     return null;
   }
 }
+
+// Serialized the same way when the popup opens on a domain that is not turned
+// on. Reports only whether the HighLevel app is running there.
+async function findHighLevelApp() {
+  for (let attempt = 0; attempt < 15; attempt++) {
+    if (document.querySelector('#app')?.__vue_app__?.config?.globalProperties?.revexBackendService) return true;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  return false;
+}

@@ -195,14 +195,61 @@
     }
   };
 
+  let domainHost;
+  function offerDomain(text,available) {
+    $('domainText').textContent=text;
+    $('enableDomain').hidden=!available;
+    $('domainOffer').hidden=!text;
+  }
+  function showDomains(hosts) {
+    $('domains').hidden=!hosts.length;
+    $('domainList').replaceChildren(...hosts.map(host=>{
+      const row=document.createElement('div'),name=document.createElement('span'),remove=document.createElement('button');
+      row.className='saved-row';name.textContent=host;
+      remove.type='button';remove.textContent='Turn off';remove.setAttribute('aria-label','Turn off '+host);
+      remove.onclick=async()=>{
+        try {
+          await chrome.permissions.remove({origins:[GHLDomains.pattern(host)]});
+          await message('syncDomains');
+          await init();
+          note('settingsMessage','Turned off for '+host+'. Refresh its open tabs.');
+        } catch {note('settingsMessage','Could not turn off this domain. Try again.',true);}
+      };
+      row.append(name,remove);
+      return row;
+    }));
+  }
+  $('enableDomain').onclick=async()=>{
+    note('error');
+    try {
+      // Chrome needs this call to come straight from the click. The popup may
+      // close behind the prompt, so the service worker finishes the setup.
+      const granted=await chrome.permissions.request({origins:[GHLDomains.pattern(domainHost)]});
+      if (!granted) return;
+      const host=domainHost;
+      const response=await message('syncDomains');
+      if (!response?.success) throw Error();
+      await init();
+      offerDomain('GHL Utils is on for '+host+'. Press / on the page to search.',false);
+    } catch {note('error','Could not turn on this domain. Try again.');}
+  };
+
   async function init() {
-    [settings,[tab]]=await Promise.all([GHLSettings.get(prefs),chrome.tabs.query({active:true,currentWindow:true})]);
+    let hosts;
+    [settings,[tab],hosts]=await Promise.all([GHLSettings.get(prefs),chrome.tabs.query({active:true,currentWindow:true}),GHLDomains.load()]);
+    showDomains(hosts);offerDomain('');
     active=C.context(tab?.url);resource=C.resource(tab?.url);
     identify();render();
     $('settingsBtn').disabled=false;
     $('analyzeWorkflow').hidden=resource?.type!=='workflow';
     if (tab?.url?.startsWith('https://')) {
       message('extractPageInfo').then(info=>{$('openPageBuilder').hidden=!info?.isGHLPage;}).catch(()=>{});
+      const host=C.siteHost(tab.url);
+      if (host && !C.allowedHost(host)) message('checkDomain').then(info=>{
+        if (!info?.available) return;
+        domainHost=info.host;
+        offerDomain('Use GHL Utils on '+info.host+'?',true);
+      }).catch(()=>{});
     }
     await refreshShortcuts();
   }

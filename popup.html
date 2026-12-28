@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="popup.css">
   <script defer src="settings.js"></script>
   <script defer src="commands.js"></script>
+  <script defer src="domains.js"></script>
   <script defer src="popup.js"></script>
 </head>
 <body>
@@ -19,6 +20,7 @@
   <main>
     <div id="place"><span id="locationSource">Location</span><code id="currentLocation">Checking…</code></div>
     <section id="home">
+      <div id="domainOffer" hidden><p id="domainText" role="status"></p><button id="enableDomain" class="primary">Turn on</button></div>
       <div class="search">
         <input id="searchInput" role="combobox" aria-label="Command, resource ID or HighLevel link" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="true" placeholder="Command, ID or HighLevel link" autocomplete="off" spellcheck="false" autofocus>
         <button id="goButton" class="primary">Go</button>
@@ -64,6 +66,10 @@
         <div class="pair"><button class="primary" id="saveSettings">Save settings</button><button type="button" id="cancelSettings" data-home>Cancel</button></div>
       </form>
       <p id="settingsMessage" role="status"></p>
+      <div id="domains" hidden>
+        <h3>White-label domains</h3>
+        <div id="domainList"></div>
+      </div>
       <button id="exportAllWorkflows">Export all workflows to CSV</button>
       <p id="exportProgress" role="status"></p>
     </section>
