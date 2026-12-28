@@ -10,11 +10,12 @@ const app = 'https://app.gohighlevel.com';
 const popup = {url: 'chrome-extension://mock/popup.html', id: 'mock'};
 const contacts = app + '/v2/location/clinic/contacts/detail/contact1';
 
-function setup(url = contacts) {
+function setup(url = contacts, origins = []) {
   const calls = [], created = [], injections = [], events = {}, menus = [];
   const event = key => ({addListener(fn) {events[key] = fn;}});
-  const messages = [];
-  const tab = {url, id: 48, index: 3, windowId: 5};
+  const messages = [], registered = [], synced = {};
+  const permissions = ['https://*.gohighlevel.com/*', ...origins];
+  const tab = {url, id: 48, index: 3, windowId: 5, active: true};
   const sender = {url, tab, frameId: 0, documentId: 'doc', id: 'mock'};
   const service = {};
   for (const verb of ['get', 'put', 'post']) {
@@ -33,19 +34,28 @@ function setup(url = contacts) {
   const chrome = {
     runtime: {
       id: 'mock', getURL: f => 'chrome-extension://mock/' + f,
-      onInstalled: event('installed'),
+      getManifest: () => JSON.parse(source('manifest.json')),
+      onInstalled: event('installed'), onStartup: event('startup'),
       onMessage: {addListener: fn => messages.push(fn)}
     },
+    permissions: {getAll: async () => ({origins: permissions}), onAdded: event('added'), onRemoved: event('removed')},
+    storage: {sync: {get: async () => synced}},
     commands: {onCommand: event('command')},
-    contextMenus: {onClicked: event('click'), create: menu => menus.push(menu), removeAll: cb => cb()},
+    contextMenus: {onClicked: event('click'), create: menu => menus.push(menu), removeAll: cb => {menus.length = 0; cb();}},
     tabs: {
       query: async () => [tab],
       create: async opts => created.push(opts),
       sendMessage: async (id, request) => calls.push({id, request})
     },
     scripting: {
-      async executeScript({func, target, world, args}) {
-        injections.push({target, world});
+      getRegisteredContentScripts: async () => [...registered],
+      registerContentScripts: async scripts => registered.push(...scripts),
+      updateContentScripts: async scripts => registered.splice(0, 1, ...scripts),
+      unregisterContentScripts: async () => registered.splice(0),
+      insertCSS: async options => injections.push(options),
+      async executeScript({func, target, world, args, files}) {
+        injections.push({target, world, ...(files && {files})});
+        if (files) return [{}];
         // Chrome serializes the function, so dependencies in the service worker
         // are unavailable. Recreate that boundary for source and packaged JS.
         const run = vm.runInContext('(' + func.toString() + ')', page);
@@ -75,7 +85,7 @@ function setup(url = contacts) {
   for (const file of ['commands.js','revex-auth.js','api-wrapper.js','workflow-viewer.js']) {
     vm.runInContext(source(file), content, {filename:file});
   }
-  return {tab, sender, prefs, events, calls, menus, created, injections, call, page, content};
+  return {permissions, registered, synced, tab, sender, prefs, events, calls, menus, created, injections, call, page, content};
 }
 
 test('no script on arbitrary sites, no blanket tab access or published helper scripts', () => {
@@ -87,6 +97,7 @@ test('no script on arbitrary sites, no blanket tab access or published helper sc
   assert.doesNotMatch(source('background.js'), /license\.js|proLicense|GHLAccess/);
   assert.deepEqual(m.permissions.sort(), ['activeTab','contextMenus','scripting','storage']);
   assert.deepEqual(m.host_permissions, ['https://*.gohighlevel.com/*']);
+  assert.deepEqual(m.optional_host_permissions, ['https://*/*']);
   for (const item of m.content_scripts) assert.deepEqual(item.matches, m.host_permissions);
   assert.equal(m.web_accessible_resources?.length || 0, 0);
   for (const file of ['inject.js','detect-ghl.js','revex-auth.js']) {
@@ -122,7 +133,7 @@ test('popup fallback is explicit and only available from the current toolbar', a
 
 test('context actions are limited to GHL and operate on the actual selection, with no fake copy item', async () => {
   const {events, tab, menus, created} = setup();
-  events.installed();
+  await events.installed();
   assert.equal(menus.length, 6);
   for (const m of menus) {
     assert.equal(m.documentUrlPatterns.join(), 'https://*.gohighlevel.com/*');
@@ -282,4 +293,80 @@ test('workflow CSV preserves plain text while neutralizing spreadsheet operators
   const row = content.convertAnalysisToCSV([{workflowName:'=1',workflowId:'wf1',aiAnalysis:{flowExplanation:'+2',concerns:'@note'}}]);
   assert.match(row,/\n'=1,wf1,/);
   assert.match(row,/,'\+2,'@note,/);
+});
+
+const agency = 'https://crm.agency.example';
+const approved = agency + '/*';
+
+test('an approved white-label domain keeps navigation and requests on that domain', async () => {
+  const {call, tab, sender, calls, page} = setup(agency + '/v2/location/clinic/contacts/detail/contact1', [approved]);
+  const go = fields => call({action:'navigate', locationId:'clinic', ...fields});
+  assert.equal((await go({type:'workflow', id:'wf_2'})).url, agency + '/location/clinic/workflow/wf_2');
+  assert.equal((await go({type:'section', command:'/contacts'})).url, agency + '/v2/location/clinic/contacts');
+  const request = {action:'requestRevex', method:'GET', endpoint:'/contacts/person', locationId:'clinic'};
+  assert.equal((await call(request)).success, true);
+  assert.ok(calls[0].url.startsWith('https://backend.leadconnectorhq.com/'));
+  page.location = new URL('https://crm.other.example/v2/location/clinic/contacts');
+  assert.ok((await call(request)).error);
+  assert.equal(calls.length, 1);
+  tab.url = agency + '/v2/location/clinic/page-builder/step_1';
+  assert.equal((await call({action:'openPageBuilder'}, {...sender, url:tab.url})).url, agency + '/location/clinic/page-builder/step_1');
+});
+
+test('unapproved domains, wildcards and revoked domains get no access', async () => {
+  const {call, permissions, calls, created} = setup(agency + '/v2/location/clinic/contacts', ['https://*/*', 'https://*.example/*', 'http://crm.agency.example/*']);
+  const cmd = {action:'navigate', type:'workflow', id:'wf_2'};
+  const request = {action:'requestRevex', method:'GET', endpoint:'/contacts/person', locationId:'clinic'};
+  for (const req of [cmd, request, {action:'syncDomains'}, {action:'checkDomain'}]) assert.ok((await call(req)).error);
+  permissions.push(approved);
+  assert.equal((await call(cmd)).success, true);
+  permissions.pop();
+  assert.equal((await call(cmd)).success, false);
+  assert.equal((await call(request)).success, false);
+  assert.equal(calls.length, 0);
+  assert.equal(created.length, 1);
+});
+
+test('the last HighLevel domain is used from other tabs only while it is approved', async () => {
+  const {call, permissions, synced} = setup('https://example.com/', [approved]);
+  const cmd = {action:'navigate', type:'form', id:'f1', locationId:'clinic'};
+  synced.locationHost = 'crm.agency.example';
+  assert.equal((await call(cmd, popup)).url, agency + '/v2/location/clinic/form-builder-v2/f1');
+  permissions.pop();
+  assert.equal((await call(cmd, popup)).url, app + '/v2/location/clinic/form-builder-v2/f1');
+});
+
+test('scripts and menus follow approved domains, and open tabs are set up once', async () => {
+  const {events, permissions, registered, menus, injections, calls, page} = setup(agency + '/', [approved]);
+  await events.added({origins:[approved]});
+  const [group] = JSON.parse(source('manifest.json')).content_scripts;
+  assert.equal(registered.length, 1);
+  assert.equal(registered[0].matches.join(), approved);
+  assert.equal(registered[0].js.join(), group.js.join());
+  assert.ok(menus.length === 6 && menus.every(m => m.documentUrlPatterns.includes(approved)));
+  assert.equal(injections.filter(i => i.files).length, 2);
+  assert.equal(calls.at(-1).request.action, 'showToast');
+  page.GHLCommands = {};
+  await events.added({origins:[approved]});
+  assert.equal(injections.filter(i => i.files).length, 2);
+  assert.equal(registered.length, 1);
+  permissions.pop();
+  await events.removed();
+  assert.equal(registered.length, 0);
+  assert.ok(menus.length === 6 && menus.every(m => !m.documentUrlPatterns.includes(approved)));
+});
+
+test('the popup is offered a domain only when HighLevel is running there', async () => {
+  const check = {action:'checkDomain'};
+  const available = async (url, origins) => (await setup(url, origins).call(check, popup)).available;
+  assert.equal(await available(agency + '/login'), true);
+  assert.equal(await available(agency + '/login', [approved]), false);
+  assert.equal(await available(app + '/'), false);
+  assert.equal(await available('http://crm.agency.example/v2/location/one/dashboard'), false);
+  assert.equal(await available('https://crm.agency.example:8443/v2/location/one/dashboard'), false);
+  const other = setup('https://gym.example/location/boston');
+  other.page.document = {querySelector: () => null};
+  other.page.setTimeout = fn => fn();
+  assert.equal((await other.call(check, popup)).available, false);
+  assert.equal(other.injections.length, 1);
 });

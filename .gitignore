@@ -17,6 +17,8 @@
 !/content-custom-domain.js
 !/content.js
 !/detect-ghl.js
+!/domain-scripts.js
+!/domains.js
 !/inject.js
 !/popup.js
 !/quick-navigation.js

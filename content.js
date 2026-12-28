@@ -176,7 +176,7 @@
     currentLocationId = locationId;
     if (!locationId) return;
     if (changed) {
-      chrome.storage.sync.set({locationId}).catch(() => {});
+      chrome.storage.sync.set({locationId, locationHost: location.hostname}).catch(() => {});
       scan(document.body);
     }
     if (!contactId) return;

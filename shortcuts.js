@@ -3,6 +3,7 @@
 (() => {
   const catalog = globalThis.GHLCommands;
   async function dispatch(req, sender) {
+    await GHLDomains.load();
     const popup = sender.url === chrome.runtime.getURL('popup.html');
     const ctx = catalog.context(sender.url);
     const id = req.locationId;
