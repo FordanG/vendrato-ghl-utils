@@ -58,7 +58,7 @@
     },
     "open-page-builder": {
       "suggested_key": {
-        "default": "Alt+Shift+B",
+        "default": "Alt+Shift+E",
         "mac": "Option+Shift+B"
       },
       "description": "Open current page in page builder"

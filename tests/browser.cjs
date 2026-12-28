@@ -119,6 +119,7 @@ async function run() {
     const version = await worker.evaluate(()=>chrome.runtime.getManifest().version);
     const shortcuts = await worker.evaluate(()=>chrome.commands.getAll());
     assert.ok(shortcuts.find(item=>item.name==='open-command-palette')?.shortcut);
+    assert.ok(shortcuts.find(item=>item.name==='open-page-builder')?.shortcut);
     console.log('Loaded',version,'commands',shortcuts.map(({name,shortcut})=>name+'='+shortcut));
     const popupPage = async () => {
       await page.bringToFront();

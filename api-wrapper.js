@@ -36,6 +36,7 @@
     post: (endpoint, data) => request('POST', endpoint, data),
     put: (endpoint, data) => request('PUT', endpoint, data),
     getLocationId,
+    usesToken: usePit,
     waitForReady: async () => (await usePit()) || window.ghlUtilsRevex.waitForReady()
   };
 })();

@@ -65,6 +65,7 @@ async function initFieldInspector() {
     if (!fieldInspectorState.enabled || !fieldInspectorState.locationId) return;
     if (location.pathname.includes('/contacts/detail/')) {
       if (!document.getElementById('ghl-utils-field-inspector-btn')) addInspectorButton();
+      else placeInspectorButton();
     } else if (/\/contacts(?:\/|$)/.test(location.pathname)) setupListViewClickHandlers();
   };
   const schedule = () => {
@@ -139,20 +140,6 @@ function addInspectorButton() {
     align-items: center;
   `;
 
-  // Adjust position if bulk edit button exists
-  const checkBulkEditButton = () => {
-    const bulkEditBtn = document.getElementById('ghl-utils-bulk-edit-btn');
-    if (bulkEditBtn) {
-      button.style.bottom = '90px'; // Position above bulk edit button
-    } else {
-      button.style.bottom = '24px';
-    }
-  };
-
-  checkBulkEditButton();
-  // Keep checking in case bulk edit button appears
-  setInterval(checkBulkEditButton, 1000);
-
   // Hover effects
   button.addEventListener('mouseenter', () => {
     button.style.transform = 'translateY(-2px)';
@@ -167,6 +154,13 @@ function addInspectorButton() {
   button.addEventListener('click', openFieldInspector);
 
   document.body.appendChild(button);
+  placeInspectorButton();
+}
+
+// Runs with the page observer, so no timer has to outlive the button.
+function placeInspectorButton() {
+  const button = document.getElementById('ghl-utils-field-inspector-btn');
+  if (button) button.style.bottom = document.getElementById('ghl-utils-bulk-edit-btn') ? '90px' : '24px';
 }
 
 function setupListViewClickHandlers() {

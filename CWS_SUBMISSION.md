@@ -28,7 +28,7 @@ Press / in a GoHighLevel location to find a workflow, open a contact or check an
 - Save a shortcut like /onboard for a workflow you visit often. Each location has its own shortcuts on this device.
 - Inspect a contact's fields and copy values. The beta bulk editor can set or clear a field on selected contacts.
 - Review workflow actions, conditions, messages and tags. Export workflow details to a CSV file.
-- On a supported page, use the toolbar or Alt+Shift+B (Option+Shift+B on Mac) to open the page builder.
+- On a supported page, use the toolbar or Alt+Shift+E (Option+Shift+B on Mac) to open the page builder.
 
 Use your existing HighLevel account and permissions. GHL Utils reads the current page, resource IDs and selected text to provide these tools. Searches and record edits use HighLevel services. Custom shortcuts and optional API keys stay in this browser profile. Chrome can sync preferences and the last location ID.
 

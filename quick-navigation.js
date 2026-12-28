@@ -368,7 +368,13 @@
     await api.waitForReady();
     if (!stillCurrent()) return [];
     const workflow = type === 'workflow';
-    const response = workflow ?
+    // A Private Integration Token only works with HighLevel's published API.
+    const token = await api.usesToken();
+    if (!stillCurrent()) return [];
+    const response = token ? (workflow ?
+      await api.get('/workflows/?locationId=' + locationId) :
+      await api.post('/contacts/search', {locationId, page: 1, pageLimit: 20, query: query.slice(0, 75)})
+    ) : workflow ?
       await api.get('/workflow/' + locationId + '/list?search=' + encodeURIComponent(query) +
         '&limit=50&offset=0&sortBy=name&sortOrder=asc&includeCustomObjects=true&includeObjectiveBuilder=true') :
       await api.post('/contacts/search/2', {
@@ -379,16 +385,20 @@
         }]}]}]
       });
     if (response.status !== 200) throw Error('Search unavailable');
-    const items = workflow ? response.data.rows : response.data.contacts;
+    let items = workflow ? (token ? response.data.workflows : response.data.rows) : response.data.contacts;
     if (!Array.isArray(items)) throw Error('Missing search results');
+    // The published endpoint lists every workflow and has no name filter.
+    if (token && workflow) {
+      items = items.filter(item => String(item?.name || '').toLowerCase().includes(query.toLowerCase()));
+    }
     const results = [];
     for (const item of items) {
-      const id = workflow ? item?._id : item?.id;
+      const id = workflow ? item?._id || item?.id : item?.id;
       if (!C.validId(id) || (item.locationId && item.locationId !== locationId)) continue;
       const name = workflow ? item.name : item.contactName || [item.firstName, item.lastName].filter(Boolean).join(' ');
       const detail = workflow ? id : [item.email, item.phone].filter(Boolean).join(' · ') || id;
       results.push({type, id, title: typeof name === 'string' && name.trim() || 'Untitled ' + (workflow ? 'workflow' : 'contact'), detail});
     }
-    return C.rankResults(results, query);
+    return C.rankResults(results, query).slice(0, 50);
   }
 })();
