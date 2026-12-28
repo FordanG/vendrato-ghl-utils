@@ -146,7 +146,7 @@
     note('exportProgress','Preparing export…');
     try {
       const res=await chrome.tabs.sendMessage(tab.id,{action:'exportAllWorkflows',includeAI:settings.aiAnalysisEnabled===true && settings.aiConsentVersion===1,locationId:active.locationId});
-      note('exportProgress',res?.success?'Export complete.':res?.error || 'Export failed.');
+      note('exportProgress',res?.success?(res.failed?'Exported with problems. '+res.failed+' of '+res.total+' workflows could not be loaded. See the Error column.':'Export complete.'):res?.error || 'Export failed.');
     } catch {note('exportProgress','Reload the HighLevel tab and try again.');}
     finally {$('exportAllWorkflows').disabled=false;}
   };

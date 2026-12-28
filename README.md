@@ -26,7 +26,7 @@ Press `/` outside an editor in a HighLevel location. The slash is already filled
 
 Open a workflow, click the extension icon and select **Save this page**. Save it as `onboard`. Type `/onboard` in that location to return to the workflow. The same shortcut can refer to a different workflow in each location. Shortcuts stay in this browser profile.
 
-The toolbar popup accepts IDs and supported links. Use the in-page palette to search by name. Ctrl+Shift+K (Mac Command+Shift+K) opens the palette. Alt+Shift+B (Mac Option+Shift+B) checks for a page builder, including on custom HTTPS pages.
+The toolbar popup accepts IDs and supported links. Use the in-page palette to search by name. Ctrl+Shift+K (Mac Command+Shift+K) opens the palette. Alt+Shift+E (Mac Option+Shift+B) checks for a page builder, including on custom HTTPS pages.
 
 ## Permissions and limitations
 
@@ -46,7 +46,7 @@ node build-system/build.js
 GHL_TEST_DIR=build-system/dist node --test tests/*.test.cjs
 ```
 
-Load `build-system/dist` as an unpacked extension to test the packaged files. For the optional isolated browser test, install Playwright locally, run `npx playwright install chromium`, and run `node tests/browser.cjs`. It intercepts HighLevel requests and uses only sample records.
+Load `build-system/dist` as an unpacked extension to test the packaged files. For the optional isolated browser test, install Playwright locally, run `npx playwright install chromium`, and run `node tests/browser.cjs` and `node tests/browser-editing.cjs`. They intercept HighLevel requests and use only sample records.
 
 ## Contribute
 
