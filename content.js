@@ -74,6 +74,46 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); }, {signal: handlers.signal});
   }
 
+  // Frameworks keep a reference to their text nodes and update them in place.
+  // Leave the original node where it is, emptied, and show the links beside
+  // it. Then a later update can be seen and the links rebuilt from it.
+  const linked = new WeakMap();
+  const wrappers = new WeakMap();
+  const textObserver = new MutationObserver(records => {
+    const updated = new Set();
+    for (const {target} of records) {
+      const state = linked.get(target);
+      // The first record for a linked node is our own emptying of it.
+      if (state?.emptying) state.emptying = false;
+      else updated.add(target);
+    }
+    for (const node of updated) {
+      unlink(node);
+      linkify(node);
+    }
+  });
+
+  function unlink(node, restore = false) {
+    const state = linked.get(node);
+    if (!state) return;
+    linked.delete(node);
+    state.wrapper.remove();
+    if (restore && !node.data) node.data = state.text;
+  }
+
+  // The page removed, moved or inserted something next to a linked node.
+  function repairLinks({addedNodes, removedNodes}) {
+    for (const node of removedNodes) {
+      const source = linked.has(node) ? node : wrappers.get(node);
+      if (source && linked.has(source) && (source === node || linked.get(source).wrapper === node)) unlink(source, true);
+    }
+    for (const node of addedNodes) {
+      const source = node.previousSibling;
+      const wrapper = source && linked.get(source)?.wrapper;
+      if (wrapper && wrapper !== node) source.after(wrapper);
+    }
+  }
+
   function linkify(node) {
     const text = node.textContent;
     if (!text || text.length < 16 || !node.parentElement || node.parentElement.closest(ignore) || !node.parentElement.closest(selectors)) return;
@@ -100,7 +140,14 @@
     }
     if (offset) {
       fragment.append(text.slice(offset));
-      node.replaceWith(fragment);
+      const wrapper = document.createElement('span');
+      wrapper.setAttribute('data-ghl-utils', 'id-links');
+      wrapper.append(fragment);
+      linked.set(node, {wrapper, text, emptying: true});
+      wrappers.set(wrapper, node);
+      textObserver.observe(node, {characterData: true});
+      node.data = '';
+      node.after(wrapper);
     }
   }
 
@@ -129,7 +176,7 @@
     currentLocationId = locationId;
     if (!locationId) return;
     if (changed) {
-      chrome.storage.sync.set({locationId}).catch(() => {});
+      chrome.storage.sync.set({locationId, locationHost: location.hostname}).catch(() => {});
       scan(document.body);
     }
     if (!contactId) return;
@@ -177,11 +224,12 @@
   let frame = null;
   const observer = new MutationObserver(changes => {
     syncRoute();
-    if (!currentLocationId) return;
     for (const change of changes) {
+      repairLinks(change);
       if (change.target.closest?.(ignore)) continue;
       for (const node of change.addedNodes) pending.add(node);
     }
+    if (!currentLocationId) return pending.clear();
     if (frame === null && pending.size) frame = requestAnimationFrame(() => {
       frame = null;
       for (const node of pending) scan(node);

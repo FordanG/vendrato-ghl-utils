@@ -94,24 +94,21 @@ function analyzeGHLWorkflowComplete(workflowJson) {
           if (!analysis.tags.includes(tag)) {
             analysis.tags.push(tag);
           }
-
-          // Track tag operations
-          if (template.type === 'add_contact_tag') {
-            analysis.contactActions.addTag.push({
-              id: template.id,
-              name: template.name,
-              tags: attrs.tags,
-              parent: template.parent
-            });
-          } else if (template.type === 'remove_contact_tag') {
-            analysis.contactActions.removeTag.push({
-              id: template.id,
-              name: template.name,
-              tags: attrs.tags,
-              parent: template.parent
-            });
-          }
         });
+
+        // Track tag operations, once per action
+        const tagActions = {
+          add_contact_tag: analysis.contactActions.addTag,
+          remove_contact_tag: analysis.contactActions.removeTag
+        }[template.type];
+        if (tagActions && attrs.tags.length) {
+          tagActions.push({
+            id: template.id,
+            name: template.name,
+            tags: attrs.tags,
+            parent: template.parent
+          });
+        }
       }
 
       // ===== MESSAGES =====
@@ -271,8 +268,8 @@ function analyzeGHLWorkflowComplete(workflowJson) {
           name: template.name,
           type: template.type,
           delayType: attrs.delayType || attrs.type,
-          amount: attrs.amount || attrs.delay || null,
-          unit: attrs.unit || attrs.delayUnit || null,
+          amount: attrs.amount ?? attrs.delay ?? attrs.duration ?? attrs.startAfter?.value ?? null,
+          unit: attrs.unit || attrs.delayUnit || attrs.startAfter?.type || null,
           order: template.order
         };
 
@@ -324,7 +321,8 @@ function analyzeGHLWorkflowComplete(workflowJson) {
 
       // ===== PIPELINES =====
       if (attrs.pipelineId) {
-        const existingPipeline = analysis.pipelines.find(p => p.pipelineId === attrs.pipelineId);
+        const existingPipeline = analysis.pipelines.find(p =>
+          p.pipelineId === attrs.pipelineId && p.stageId === (attrs.stageId || null) && p.usedIn === template.name);
         if (!existingPipeline) {
           analysis.pipelines.push({
             pipelineId: attrs.pipelineId,

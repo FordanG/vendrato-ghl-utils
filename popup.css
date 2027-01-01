@@ -45,6 +45,10 @@ label input:not([type=checkbox]),select{display:block;width:100%;margin:5px 0;fo
 label.check{display:flex;gap:8px;align-items:center}
 [type=checkbox]{accent-color:var(--accent);min-height:0;width:16px;height:16px;margin:0}
 #exportAllWorkflows{margin-top:16px}
+#domainOffer{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:12px}
+#domainOffer p{margin:0;flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+#domainOffer button{white-space:nowrap}
+.saved-row span{min-width:0;overflow-wrap:anywhere}
 #saved{max-height:142px;overflow:auto}
 .saved-row{padding:6px 0;border-bottom:1px solid var(--line)}
 .saved-row button:first-child{border:none;min-width:0;overflow-wrap:anywhere;text-align:left;color:var(--accent)}

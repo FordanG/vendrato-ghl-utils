@@ -1,9 +1,9 @@
 // The service worker serializes this function into the originating GHL
 // document on demand. Keep it self-contained. The app's existing service
 // applies its own session. Never read or broadcast login tokens.
-async function runGhlRequest(method, endpoint, data, locationId) {
+async function runGhlRequest(method, endpoint, data, locationId, host) {
   const inLocation = () => location.protocol === 'https:' &&
-    /^(?:[a-z0-9-]+\.)*gohighlevel\.com$/.test(location.hostname) &&
+    location.hostname === host &&
     location.pathname.match(/^\/(?:v2\/)?location\/([^/]+)(?:\/|$)/)?.[1] === locationId;
 
   try {

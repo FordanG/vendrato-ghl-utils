@@ -4,7 +4,7 @@ async function inspectBuilderTab(tab) {
   if (!tab?.url?.startsWith('https://')) return missing;
 
   // Prefer the address of the current app tab over cached data from an SPA
-  // or a different location. Only official app URLs qualify for route parsing.
+  // or a different location. Only HighLevel and approved domains qualify for route parsing.
   const {locationId} = GHLCommands.context(tab.url);
   if (locationId) {
     const path = new URL(tab.url).pathname;

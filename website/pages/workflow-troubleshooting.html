@@ -1,0 +1,19 @@
+<h1>Why didn’t my GoHighLevel workflow send an email?</h1>
+<p>Start with one contact’s execution history. Check whether they entered the workflow, which branch they followed and what happened at the email action. If the action ran, check delivery separately.</p>
+<h2>How do I find the right execution?</h2>
+<ol><li>Open the client location in GoHighLevel. Pick one affected contact and note when they expected the email, including the time zone.</li>
+<li>With <a href="/install">GHL Utils</a> installed, press <kbd>/</kbd> outside a text field and type <code>a</code> on the contact page. To look up someone by name, use <code>/a Alex</code> and check the contact details before opening a match.</li>
+<li>In the audit log, find the event near that time. Click its workflow ID to open execution history filtered to the contact. For repeat enrollments, compare the timestamps.</li></ol>
+<h2>What does the last recorded step tell me?</h2>
+<table class="shortcuts"><caption class="sr">Checks by workflow outcome</caption><tbody>
+<tr><th scope="row">No entry</th><td>Confirm the location and time range. Compare the actual event with the trigger filters and re-entry settings.</td></tr>
+<tr><th scope="row">Waiting</th><td>Check the wait condition, scheduled time and time zone before sending manually.</td></tr>
+<tr><th scope="row">Other branch</th><td>Compare the branch condition with the field or tag at the time of the decision. Today’s value may have changed.</td></tr>
+<tr><th scope="row">Skipped or failed</th><td>Read the action detail. Check the address and the contact’s email preferences. Respect opt-outs.</td></tr>
+<tr><th scope="row">Sent</th><td>Look for a delivery or bounce event. A completed workflow step alone cannot confirm inbox placement.</td></tr>
+</tbody></table>
+<h2>Example: the welcome email is still waiting</h2>
+<p>Alex submitted a form at 9:12 am. The history shows a one-hour wait before the first email. At 9:30 am, the earliest expected send is still 42 minutes away. Check again after 10:12 am before you retry and risk sending twice.</p>
+<h2>How do I hand this off?</h2>
+<p>Send the location, workflow ID, timestamp and last recorded action to an authorized teammate. In GHL Utils, search with <code>/w welcome</code> and right-click the matching workflow or press <kbd>Shift</kbd> + <kbd>F10</kbd> to copy its link. Keep customer details out of public support posts.</p>
+<p><a href="/guide#quick-search">See all search commands</a> · <a href="/support">Get extension support</a></p>

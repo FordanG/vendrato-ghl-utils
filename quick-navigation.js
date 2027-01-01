@@ -29,6 +29,17 @@
     if (message?.action === 'updateQuickNavSetting') {
       setEnabled(message.enabled);
       respond({success: true});
+    } else if (message?.action === 'searchPalette') {
+      const query = typeof message.text === 'string' && C.nameQuery(message.text);
+      if (!enabled) return respond({success:false, error:'Turn on the in-page command palette in Settings.'});
+      if (!current().locationId || message.locationId !== current().locationId ||
+          message.host !== C.locationHost(location.href)) {
+        return respond({success:false, error:'The location or domain changed. Reopen GHL Utils.'});
+      }
+      if (!query || query.length > 150 || /[<>]/.test(query)) return respond({success:false, error:'Check the name and try again.'});
+      palette?.close();
+      open(message.text);
+      respond({success:true});
     } else if (message?.action === 'toggleCommandPalette') {
       if (!enabled) {
         window.ghlUtilsShowToast('Turn on the command palette in GHL Utils settings.', {type: 'info'});
@@ -102,7 +113,7 @@
         <span><kbd>Enter</kbd> Open</span>
         <span><kbd class="ghl-mod"></kbd><kbd>Enter</kbd> New tab</span>
       </div>
-      <div class="ghl-actions" hidden></div>`;
+      <div class="ghl-actions" role="group" aria-label="Record actions" hidden></div>`;
     const input = dialog.querySelector('input');
     const results = dialog.querySelector('[role=listbox]');
     const status = dialog.querySelector('[role=status]');
@@ -142,6 +153,7 @@
     function draw(items, note = '', error = false) {
       rows = items;
       selected = 0;
+      if (menu.contains(document.activeElement)) input.focus();
       menu.hidden = true;
       results.replaceChildren();
       message(note, error);
@@ -156,16 +168,16 @@
         const command = document.createElement('code');
         command.textContent = row.title || row.command;
         const detail = document.createElement('span');
-        detail.textContent = row.detail || row.description;
+        detail.textContent = row.duplicate && row.detail !== row.id ? row.id + ' · ' + row.detail : row.detail || row.description;
         const shortcut = document.createElement('small');
-        shortcut.textContent = row.custom ? 'Saved' : row.title ? '↵' : row.aliases.join('  ');
+        shortcut.textContent = row.duplicate ? 'Same name' : row.custom ? 'Saved' : row.title ? '↵' : row.aliases.join('  ');
         if (row.title) {
           option.classList.add('ghl-result');
-          option.title = row.id;
+          option.title = row.duplicate ? detail.textContent : row.id;
           option.addEventListener('contextmenu', e => {
             e.preventDefault();
             highlight(index, false);
-            showActions(e, row);
+            showActions(row, e.clientX, e.clientY);
           });
         }
         option.append(command, detail, shortcut);
@@ -179,7 +191,7 @@
       highlight(0, false);
     }
 
-    function showActions(event, row) {
+    function showActions(row, x, y) {
       menu.replaceChildren();
       function action(text, fn) {
         const button = document.createElement('button');
@@ -190,6 +202,10 @@
       }
       action('Open', () => choose(row, false));
       action('Open in new tab', () => choose(row, true));
+      if (row.type === 'contact' || row.type === 'audit') {
+        const audit = row.type === 'contact';
+        action(audit ? 'View audit logs' : 'Open contact', () => choose({...row, type: audit ? 'audit' : 'contact'}, false));
+      }
       action('Copy link', async () => {
         const url = C.buildUrl(row.type, row.id, ctx.locationId);
         if (!url || !active()) return close();
@@ -206,8 +222,9 @@
       });
       menu.hidden = false;
       const bounds = dialog.getBoundingClientRect();
-      menu.style.left = Math.max(0, Math.min(event.clientX - bounds.left, bounds.width - menu.offsetWidth - 4)) + 'px';
-      menu.style.top = Math.max(0, Math.min(event.clientY - bounds.top, bounds.height - menu.offsetHeight - 4)) + 'px';
+      menu.style.left = Math.max(0, Math.min(x - bounds.left, bounds.width - menu.offsetWidth - 4)) + 'px';
+      menu.style.top = Math.max(0, Math.min(y - bounds.top, bounds.height - menu.offsetHeight - 4)) + 'px';
+      menu.firstElementChild.focus({preventScroll: true});
     }
 
     function render() {
@@ -215,11 +232,11 @@
       const token = ++revision;
       const text = input.value.trim();
       const suggestions = C.suggest(text, ctx);
-      const search = text.match(/^\/(workflow|w|contact|c|audit|a)\s+(.+)$/i);
-      if (search && !search[2].includes('://') && !(C.validId(search[2]) && search[2].length >= 16)) {
-        const query = search[2];
+      const query = C.nameQuery(text);
+      if (query !== null) {
         const type = suggestions[0]?.type;
         if (!ctx.locationId) return draw([], 'Open a HighLevel location to search.', true);
+        if (!query) return draw([], 'Type a name between double quotes to search.');
         if (!type || query.length > 150 || /[<>]/.test(query)) return draw([], 'Enter a name up to 150 characters long.', true);
         draw([], type === 'workflow' ? 'Searching workflows…' : 'Searching contacts…');
         debounce = setTimeout(async () => {
@@ -228,11 +245,9 @@
           try {
             const found = await searchByName(type, query, ctx.locationId, stillCurrent);
             if (!stillCurrent()) return;
-            const sameName = found.length > 1 &&
-              found[0].title.toLowerCase() === found[1].title.toLowerCase();
-            draw(found, !found.length ? 'No matches here. Try another name or paste the full ID.'
-              : sameName ? 'Same name. Check the record details before opening.'
-              : 'Right-click a match to copy its link or ID.');
+            const warning = found.some(row => row.duplicate) ? 'Check IDs for repeated names. ' : '';
+            draw(found, !found.length ? 'No matches here. Try another name or use # before an ID.'
+              : warning + 'Right-click or press Shift+F10 for links and actions.');
           } catch {
             if (stillCurrent()) draw([], 'Search unavailable. Check your HighLevel sign-in or paste the full ID.', true);
           }
@@ -242,18 +257,24 @@
       if (!suggestions.length) {
         return draw([], C.parse(text, ctx).error || 'No matching commands.', true);
       }
+      let hint = '';
       if (/^\/\S+\s+\S/.test(text) || text.includes('://')) {
         const parsed = C.parse(text, ctx);
         if (parsed.error) return draw([], parsed.error, true);
+        if (['workflow', 'contact', 'audit'].includes(parsed.type) && !text.includes('://')) {
+          hint = 'Open ID ' + parsed.id + '. To search by name, put the name in double quotes.';
+        }
       }
       const presented = suggestions.map(row => {
         if (row.custom) return {...row, description: 'Open saved ' + row.type};
         if (row.type === 'workflow') return {...row, description: 'Find a workflow by name or ID'};
         if (row.type === 'contact') return {...row, description: 'Find a contact by name or ID'};
-        if (row.type === 'audit' && ctx.contactId) return {...row, description: 'View audit logs for this contact'};
+        if (row.type === 'audit' && ctx.contactId && /^\/(a|audit)$/i.test(text)) {
+          return {...row, description: 'View audit logs for this contact'};
+        }
         return row;
       });
-      draw(presented, !ctx.locationId ? 'Open a HighLevel location to use navigation commands.' : '');
+      draw(presented, !ctx.locationId ? 'Open a HighLevel location to use navigation commands.' : hint);
     }
 
     async function refreshAliases() {
@@ -267,7 +288,8 @@
       const aliases = Array.isArray(updated?.aliases) ? updated.aliases : [];
       if (JSON.stringify(aliases) !== JSON.stringify(ctx.aliases)) {
         ctx.aliases = aliases;
-        render();
+        // Saved commands cannot change a running name search or its selection.
+        if (C.nameQuery(input.value) === null) render();
       }
     }
 
@@ -323,6 +345,9 @@
       else { menu.hidden = true; input.focus(); }
     });
     dialog.querySelector('.ghl-close').addEventListener('click', close);
+    dialog.addEventListener('focusin', event => {
+      if (!menu.contains(event.target)) menu.hidden = true;
+    });
     dialog.addEventListener('pointerdown', event => {
       if (!menu.contains(event.target)) menu.hidden = true;
       if (event.target === dialog) {
@@ -332,8 +357,22 @@
     });
     dialog.addEventListener('keydown', event => {
       event.stopPropagation();
-      if (event.isComposing || event.target !== input || !menu.hidden) return;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (event.isComposing) return;
+      if (!menu.hidden && menu.contains(event.target)) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const next = event.key === 'ArrowDown' ? event.target.nextElementSibling || menu.firstElementChild
+            : event.target.previousElementSibling || menu.lastElementChild;
+          next.focus();
+        }
+        return;
+      }
+      if (event.target !== input) return;
+      if (currentSelection()?.title && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+        event.preventDefault();
+        const bounds = results.children[selected].getBoundingClientRect();
+        showActions(currentSelection(), bounds.left + 12, bounds.bottom);
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         highlight(selected + (event.key === 'ArrowDown' ? 1 : -1));
       } else if (event.key === 'Tab' && !event.shiftKey && currentSelection() && !currentSelection().title) {
@@ -368,7 +407,13 @@
     await api.waitForReady();
     if (!stillCurrent()) return [];
     const workflow = type === 'workflow';
-    const response = workflow ?
+    // A Private Integration Token only works with HighLevel's published API.
+    const token = await api.usesToken();
+    if (!stillCurrent()) return [];
+    const response = token ? (workflow ?
+      await api.get('/workflows/?locationId=' + locationId) :
+      await api.post('/contacts/search', {locationId, page: 1, pageLimit: 20, query: query.slice(0, 75)})
+    ) : workflow ?
       await api.get('/workflow/' + locationId + '/list?search=' + encodeURIComponent(query) +
         '&limit=50&offset=0&sortBy=name&sortOrder=asc&includeCustomObjects=true&includeObjectiveBuilder=true') :
       await api.post('/contacts/search/2', {
@@ -379,16 +424,20 @@
         }]}]}]
       });
     if (response.status !== 200) throw Error('Search unavailable');
-    const items = workflow ? response.data.rows : response.data.contacts;
+    let items = workflow ? (token ? response.data.workflows : response.data.rows) : response.data.contacts;
     if (!Array.isArray(items)) throw Error('Missing search results');
+    // The published endpoint lists every workflow and has no name filter.
+    if (token && workflow) {
+      items = items.filter(item => String(item?.name || '').toLowerCase().includes(query.toLowerCase()));
+    }
     const results = [];
     for (const item of items) {
-      const id = workflow ? item?._id : item?.id;
+      const id = workflow ? item?._id || item?.id : item?.id;
       if (!C.validId(id) || (item.locationId && item.locationId !== locationId)) continue;
       const name = workflow ? item.name : item.contactName || [item.firstName, item.lastName].filter(Boolean).join(' ');
       const detail = workflow ? id : [item.email, item.phone].filter(Boolean).join(' · ') || id;
       results.push({type, id, title: typeof name === 'string' && name.trim() || 'Untitled ' + (workflow ? 'workflow' : 'contact'), detail});
     }
-    return C.rankResults(results, query);
+    return C.rankResults(results, query).slice(0, 50);
   }
 })();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GHL Utils by Vendrato",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Free, open-source slash commands and custom shortcuts for GoHighLevel. Inspect contacts, review workflows and jump to resources.",
   "permissions": [
     "activeTab",
@@ -11,6 +11,9 @@
   ],
   "host_permissions": [
     "https://*.gohighlevel.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -58,7 +61,7 @@
     },
     "open-page-builder": {
       "suggested_key": {
-        "default": "Alt+Shift+B",
+        "default": "Alt+Shift+E",
         "mac": "Option+Shift+B"
       },
       "description": "Open current page in page builder"

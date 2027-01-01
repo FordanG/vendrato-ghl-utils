@@ -122,6 +122,28 @@ test('keyboard completion preserves ID case, aliases and recognized links', () =
   assert.equal(C.complete('/w someId', C.suggest('/builder')[0]), '/builder');
 });
 
+test('explicit short IDs and quoted names override automatic lookup without changing ordinary commands', () => {
+  for (const [key, type] of [['/w', 'workflow'], ['/contact', 'contact'], ['/A', 'audit']]) {
+    const name = 'VeryLongName-012345';
+    const direct = key + ' #Short_ID';
+    assert.equal(C.nameQuery(key + ' ' + name), null);
+    assert.equal(C.nameQuery(key + ' "' + name + '"'), name);
+    assert.equal(C.nameQuery(key + ' "unfinished'), '');
+    assert.equal(C.nameQuery(key + ' "#Short_ID"'), '#Short_ID');
+    assert.equal(C.nameQuery(key + ' Short_ID'), 'Short_ID');
+    assert.equal(C.nameQuery(key + ' ' + C.buildUrl(type, 'Short_ID', locationId)), null);
+    assert.equal(C.nameQuery(direct), null);
+    assert.deepEqual(C.parse(direct, ctx), {type, id: 'Short_ID', locationId});
+    assert.deepEqual(C.parse(C.complete(direct, C.suggest(direct)[0]), ctx), C.parse(direct, ctx));
+    for (const bad of ['#', '##Short_ID', '#../other', '#invalid id', '#'+host+'/location/South/workflow/id']) {
+      assert.ok(C.parse(key + ' ' + bad, ctx).error, bad);
+    }
+  }
+  assert.equal(C.nameQuery('/a'), null);
+  assert.equal(C.nameQuery('/builder test'), null);
+  assert.equal(C.nameQuery('/w https://evil.example/test'), null);
+});
+
 test('sections are opt-in and resolve only to known HighLevel paths', () => {
   const full = {...ctx,sections:true};
   for (const item of C.sections) {
@@ -182,4 +204,54 @@ test('rank exact titles before prefixes, retaining server order within groups', 
   assert.deepEqual(C.rankResults(rows, ' welcome ').map(row=>row.id), [3,4,1,5,0,2]);
   assert.equal(C.rankResults(rows, 'Welcome   CALL')[0].id, 5);
   assert.equal(rows[0].id, 0);
+});
+
+test('flag duplicate titles anywhere in the ranked results, leaving source rows untouched', () => {
+  const rows = ['Welcome', 'Welcome campaign', 'Follow up', 'Team', 'FOLLOW   up ']
+    .map((title, id) => Object.freeze({title, id}));
+  const ranked = C.rankResults(rows, 'Welcome');
+  assert.deepEqual(ranked.filter(row => row.duplicate).map(row => row.id), [2, 4]);
+  assert.deepEqual(ranked.map(row => row.id), [0, 1, 2, 3, 4]);
+  assert.equal(rows[2].duplicate, undefined);
+});
+
+test('white-label links work only for approved domains and stay on the chosen domain', () => {
+  const link = 'https://crm.agency.example/v2/location/' + locationId + '/contacts/detail/abc';
+  assert.equal(C.resource(link), null);
+  assert.equal(C.buildUrl('contact', 'abc', locationId, 'crm.agency.example'), null);
+  C.setCustomHosts(['crm.agency.example', '10.0.0.1', 'localhost', '*.example', 'bad/host']);
+  assert.deepEqual(C.resource(link), {type:'contact', id:'abc', locationId});
+  assert.equal(C.locationHost(link), 'crm.agency.example');
+  assert.equal(C.buildUrl('contact', 'abc', locationId, 'crm.agency.example'), link);
+  assert.ok(C.buildUrl('contact', 'abc', locationId).startsWith(host + '/'));
+  for (const bad of [link.replace('https', 'http'), link.replace('.example', '.example:8443'),
+    link.replace('crm.', 'x.crm.'), link.replace('.example', '.example.evil.test'),
+    link.replace('crm.agency.example', '10.0.0.1')]) assert.equal(C.resource(bad), null, bad);
+  C.setCustomHosts([]);
+  assert.equal(C.resource(link), null);
+});
+
+test('toolbar search requires the active location, host and an enabled palette', async () => {
+  let receive;
+  const sandbox = {
+    GHLCommands:C, location: {href: host + '/v2/location/' + locationId},
+    chrome:{
+      storage:{sync:{get:async()=>({quickNavEnabled:true})},onChanged:{addListener(){}}},
+      runtime:{id:'local',onMessage:{addListener:fn=>{receive=fn;}}}
+    },
+    document:{addEventListener(){}}, window:{addEventListener(){}}
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'quick-navigation.js'), 'utf8'), sandbox);
+  await new Promise(resolve=>setImmediate(resolve));
+  function send(extra) {
+    let response;
+    receive({action:'searchPalette', text:'/c "Alex"', host:'app.gohighlevel.com', locationId, ...extra},
+      {id:'local'}, value=>{response=value;});
+    return response;
+  }
+  assert.match(send({locationId:'other'}).error, /location/);
+  assert.match(send({host:'crm.agency.example'}).error, /domain/);
+  assert.match(send({text:'/w #id'}).error, /name/);
+  send({action:'updateQuickNavSetting', enabled:false});
+  assert.match(send({}).error, /Settings/);
 });

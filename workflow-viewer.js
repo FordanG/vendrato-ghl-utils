@@ -24,7 +24,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     sendResponse({success: true});
   } else if (request?.action === "exportAllWorkflows") {
     exportAllWorkflows(request.locationId, request.includeAI === true)
-      .then(() => sendResponse({success: true}),
+      .then(counts => sendResponse({success: true, ...counts}),
         error => sendResponse({success: false, error: error.message}));
     return true;
   }
@@ -669,10 +669,13 @@ async function exportAllWorkflows(expectedLocation, includeAI) {
     GHLLog.debug("[Workflow Export] Fetching all workflows...");
 
     const workflowsResponse = await window.ghlUtilsRevex.get(workflowsEndpoint);
-    const workflows =
-      workflowsResponse.data.workflows || workflowsResponse.data || [];
+    const workflows = workflowsResponse.data?.workflows ?? workflowsResponse.data;
 
-    if (!workflows || workflows.length === 0) {
+    // Never report an empty or partial file as a finished export.
+    if (!Array.isArray(workflows)) {
+      throw new Error("HighLevel returned an unexpected workflow list. Nothing was exported.");
+    }
+    if (workflows.length === 0) {
       throw new Error("No workflows found in this location");
     }
 
@@ -718,7 +721,10 @@ async function exportAllWorkflows(expectedLocation, includeAI) {
           workflowEndpoint
         );
         const workflowData = workflowResponse.data;
-        if (workflowData?.locationId && workflowData.locationId !== locationId) {
+        if (!workflowData || typeof workflowData !== "object") {
+          throw new Error("HighLevel returned no workflow details.");
+        }
+        if (workflowData.locationId && workflowData.locationId !== locationId) {
           throw new Error("Workflow belongs to another location.");
         }
 
@@ -763,6 +769,10 @@ async function exportAllWorkflows(expectedLocation, includeAI) {
     });
 
     if (!stillCurrent()) throw new Error("Export stopped because the active location changed.");
+    const failed = allAnalysisResults.filter((result) => result.error).length;
+    if (failed === totalWorkflows) {
+      throw new Error("No workflow details could be loaded. Nothing was exported.");
+    }
     // Convert to CSV
     const csv = convertAnalysisToCSV(allAnalysisResults);
 
@@ -782,6 +792,7 @@ async function exportAllWorkflows(expectedLocation, includeAI) {
       message: "Export completed successfully!",
       progress: 100,
     });
+    return {failed, total: totalWorkflows};
   } catch (error) {
     console.error("[Workflow Export] Export failed:", error);
     notifyExport({
@@ -797,6 +808,16 @@ async function exportAllWorkflows(expectedLocation, includeAI) {
  */
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Conditions and waits can hold nested settings. Keep them readable in a cell.
+function cellText(value) {
+  if (value === null || value === undefined) return "";
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function describeStep(name, ...details) {
+  return `${cellText(name)}: ${details.map(cellText).filter(Boolean).join(" ")}`;
 }
 
 /**
@@ -904,8 +925,7 @@ function convertAnalysisToCSV(analysisResults) {
     const conditions = analysis.conditions || [];
     const conditionDetails = conditions
       .map(
-        (c) =>
-          `${c.name}: ${c.field || ""} ${c.operator || ""} ${c.value || ""}`
+        (c) => describeStep(c.name || c.parentAction, c.condition, c.conditionType && `(${cellText(c.conditionType)})`, c.description)
       )
       .join(" | ");
 
@@ -914,7 +934,7 @@ function convertAnalysisToCSV(analysisResults) {
     const delays = analysis.delays || [];
     const allWaits = [...waits, ...delays];
     const waitDetails = allWaits
-      .map((w) => `${w.name}: ${w.duration || ""} ${w.unit || ""}`)
+      .map((w) => describeStep(w.name, w.waitType, w.amount, w.unit, w.condition, w.timeout && `timeout ${cellText(w.timeout)}`))
       .join(" | ");
 
     // Extract Opportunities
@@ -932,7 +952,7 @@ function convertAnalysisToCSV(analysisResults) {
     // Extract Pipeline changes
     const pipelines = analysis.pipelines || [];
     const pipelineDetails = pipelines
-      .map((p) => `${p.name}: ${p.pipeline || ""} -> ${p.stage || ""}`)
+      .map((p) => `${cellText(p.usedIn)}: ${cellText(p.pipelineId)} -> ${cellText(p.stageId) || "(no stage)"}`)
       .join(" | ");
 
     // Extract Custom Field Updates

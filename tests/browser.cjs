@@ -3,6 +3,7 @@
 // including top-level navigations. The HighLevel and Revex fixtures are local.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const verifyNewTab = require('./verify-new-tab.cjs');
 const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const executablePath = process.env.CHROME_PATH || chromium.executablePath();
 const extension = path.resolve(process.env.GHL_TEST_DIR || path.join(__dirname, '../build-system/dist'));
@@ -82,6 +83,10 @@ document.getElementById('app').__vue_app__ = {config:{globalProperties:{revexBac
     if(query==='slow') await new Promise(r=>setTimeout(r,820));
     if(query==='error') throw Error('Synthetic failure');
     if(query==='slow') return {status:200,data:{rows:[{_id:'lag',name:'Stale result'}]}};
+    if(query==='LongRecord-Name-123') return {status:200,data:{rows:[
+      {_id:'first',name:query}, {_id:'second',name:query+' lead'}, {_id:'third',name:query+' reminder'},
+      {_id:'fourth',name:query+' LEAD'}
+    ]}};
     const rows = workflows.filter(([name])=>name.toLowerCase().includes((query||'').toLowerCase())).map(([name,_id])=>({name,_id}));
     return {status:200,data:{rows}};
   },
@@ -119,6 +124,7 @@ async function run() {
     const version = await worker.evaluate(()=>chrome.runtime.getManifest().version);
     const shortcuts = await worker.evaluate(()=>chrome.commands.getAll());
     assert.ok(shortcuts.find(item=>item.name==='open-command-palette')?.shortcut);
+    assert.ok(shortcuts.find(item=>item.name==='open-page-builder')?.shortcut);
     console.log('Loaded',version,'commands',shortcuts.map(({name,shortcut})=>name+'='+shortcut));
     const popupPage = async () => {
       await page.bringToFront();
@@ -183,6 +189,20 @@ async function run() {
     await page.keyboard.press('ArrowDown');
     assert.equal(await result.count(),5);
     await page.screenshot({path:images('chrome-workflow-search')});
+    await input.fill('/c #Short_ID');
+    assert.match(await status.innerText(),/Open ID Short_ID/);
+    await input.fill('/w "LongRecord-Name-123"');
+    await status.filter({hasText:'Check IDs'}).waitFor();
+    assert.equal(await result.filter({hasText:'Same name'}).count(),2);
+    assert.equal(await page.evaluate(()=>searches.includes('contacts')),false);
+    const actions = dialog.getByRole('group',{name:'Record actions'});
+    await page.keyboard.press('Shift+F10');
+    await actions.getByText('Copy link').waitFor();
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Copy ID');
+    await page.keyboard.press('Escape');
+    await actions.waitFor({state:'hidden'});
+    assert.equal(await input.evaluate(el=>el===document.activeElement),true);
     await input.fill('/c Morgan');
     await dialog.getByText('Morgan Reed').waitFor();
     assert.equal(await result.count(),3);
@@ -203,7 +223,7 @@ async function run() {
     const created = context.waitForEvent('page');
     await page.keyboard.press('Control+Enter');
     const contact = await created;
-    await contact.waitForURL(base+'/contacts/detail/Contact_987654321');
+    await verifyNewTab(contact,base+'/contacts/detail/Contact_987654321');
     await contact.close();
     await page.bringToFront();
     await close();
@@ -214,6 +234,23 @@ async function run() {
     await page.keyboard.press('Enter');
     await page.waitForURL(base+'/settings/audit/logs?documentId=Contact_987654321');
     await ready();
+    await open();
+    await input.fill('/a Morgan');
+    await result.filter({hasText:'Morgan Rivera'}).click({button:'right'});
+    await actions.getByText('Open contact').click();
+    await page.waitForURL(base+'/contacts/detail/Contact_987654321');
+    await ready();
+    await page.mouse.move(50,75);
+    await open();
+    await input.fill('/c Morgan');
+    await dialog.getByText('Morgan Reed').waitFor();
+    await page.keyboard.press('Shift+F10');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(base+'/settings/audit/logs?documentId=Contact_123456789');
+    await ready();
+    console.log('PASS explicit IDs, quoted names, duplicate detection, keyboard and mouse result actions');
     await page.keyboard.press('g');
     await page.keyboard.press('w');
     await page.waitForURL(crm);
@@ -221,6 +258,17 @@ async function run() {
     console.log('PASS two-location isolation, adjacent tab, contact audit shortcut, g then w');
     await second.close();
     await page.bringToFront();
+    const searchPopup = await popupPage();
+    await searchPopup.locator('#searchInput').fill('/c "Morgan');
+    await searchPopup.keyboard.press('Enter');
+    await searchPopup.locator('#error').filter({hasText:'double quotes'}).waitFor();
+    await searchPopup.locator('#searchInput').fill('/c "Morgan"');
+    await searchPopup.locator('#goButton').click();
+    await dialog.getByText('Morgan Reed').waitFor();
+    assert.equal(await input.inputValue(), '/contact "Morgan"');
+    await page.bringToFront();
+    await close();
+    console.log('PASS toolbar quotes start a name search in the current location');
     const popup = await popupPage();
     await stage(popup);
     assert.equal(await popup.locator('#currentLocation').innerText(), loc);
@@ -285,7 +333,7 @@ async function run() {
     const builderTab = context.waitForEvent('page');
     await input.press('Enter');
     const builder = await builderTab;
-    await builder.waitForURL(host+'/location/'+loc+'/page-builder/DemoPage');
+    await verifyNewTab(builder,host+'/location/'+loc+'/page-builder/DemoPage');
     await builder.close();
     console.log('PASS workflow deep link, popup analysis, mock action totals, SPA cleanup, builder failure and success');
     const destination = host+'/location/'+loc+'/workflow/'+workflows[0][1];

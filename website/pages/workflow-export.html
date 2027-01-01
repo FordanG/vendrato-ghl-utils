@@ -1,0 +1,19 @@
+<h1>How to export GoHighLevel workflows to CSV</h1>
+<p>Open a HighLevel location, click the GHL Utils extension icon and choose <strong>Settings</strong> → <strong>Export all workflows to CSV</strong>. You can review a location’s workflows in a spreadsheet without an OpenAI key.</p>
+<h2>Before you start</h2>
+<ol>
+<li><a href="/install">Install GHL Utils</a> and sign in to the client location. Confirm the ID beside <strong>Current location</strong> in the popup. A fallback ID alone won’t start an export.</li>
+<li>In <strong>Settings</strong>, leave <strong>Include OpenAI analysis</strong> off for a standard export. If you change it, choose <strong>Save settings</strong> first. Optional AI analysis sends workflow data to OpenAI and can incur charges for each workflow. <a href="/privacy">Review what gets shared</a>.</li>
+<li>Start the export and keep the HighLevel tab in that location. GHL Utils fetches each workflow in turn, with pauses between requests. Look in your browser’s downloads for a file beginning with <code>GHL_Workflows_Export_</code>.</li>
+</ol>
+<h2>How do I find workflows that need a change?</h2>
+<p>Say you’re replacing a booking link in your welcome emails. Start by checking the <strong>Error</strong> column. Then search <strong>Email Message Content</strong> for the old link and compare <strong>Workflow Name</strong>, <strong>Status</strong> and <strong>Workflow ID</strong> for the matches.</p>
+<p>Open each candidate in HighLevel and confirm the exact message before editing. Use <a href="/guide#quick-search">workflow search</a> to tell similarly named workflows apart. Changing a spreadsheet cell won’t update HighLevel.</p>
+<p>For a timing review, compare <strong>Wait/Delay Details</strong> and <strong>Condition Details</strong>. The file describes workflow setup. To see which step a particular contact reached, <a href="/workflow-troubleshooting">check their execution history</a>.</p>
+<h2>What if the export is incomplete?</h2>
+<ul>
+<li><strong>Exported with problems.</strong> Filter the Error column to show rows with a message. Check those workflows by ID before treating a blank column as evidence that an action is missing.</li>
+<li><strong>No file.</strong> If the list is empty or no workflow details can be loaded, GHL Utils skips the download. Check that you can open workflows in that location, refresh the tab and reopen the extension.</li>
+<li><strong>Location changed.</strong> Switching locations during export stops the run. Return to the intended location and start again.</li>
+</ul>
+<p>The CSV can include message text, webhook URLs and <strong>Raw JSON Data</strong>. Keep the original private. For a handoff, copy only the columns your teammate needs into a new file.</p>

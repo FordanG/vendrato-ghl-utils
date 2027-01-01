@@ -17,6 +17,8 @@
 !/content-custom-domain.js
 !/content.js
 !/detect-ghl.js
+!/domain-scripts.js
+!/domains.js
 !/inject.js
 !/popup.js
 !/quick-navigation.js
@@ -43,3 +45,13 @@
 !/tests/
 /tests/*
 !/tests/*.cjs
+
+!/website/
+/website/public/
+/website/.netlify/
+/website/**/__pycache__/
+/website/**/.DS_Store
+/website/**/.env*
+/website/**/*.zip
+/website/**/*.zip.sha256
+/website/node_modules/

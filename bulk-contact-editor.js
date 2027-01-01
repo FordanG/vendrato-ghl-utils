@@ -7,7 +7,7 @@ let bulkEditorState = {
   selectedContacts: [],
   locationId: null,
   customFields: [],
-  isProcessing: false
+  run: null
 };
 
 // Watch one contacts list at a time. Never carry a selection, modal or
@@ -28,7 +28,7 @@ function initBulkContactEditor() {
       bulkEditorState.customFields = [];
       lastSelectedCount = 0;
       hideBulkEditButton();
-      closeBulkEditModal();
+      leaveBulkEditModal();
     }
     if (!locationId) return;
 
@@ -235,6 +235,7 @@ async function openBulkEditModal() {
   }
 
   if (locationId !== listLocation() || document.getElementById('ghl-utils-bulk-edit-modal')) return;
+  bulkEditorState.run = null;
   // Create modal overlay
   const overlay = document.createElement('div');
   overlay.id = 'ghl-utils-bulk-edit-modal';
@@ -276,7 +277,7 @@ async function openBulkEditModal() {
     <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #111827; display: flex; align-items: center; gap: 10px;">
-          <span>Bulk edit ${selected.length} contacts</span>
+          <span>Bulk edit ${countContacts(selected.length)}</span>
           <span style="
             background: #151513;
             color: white;
@@ -353,7 +354,8 @@ async function openBulkEditModal() {
           cursor: pointer;
         ">
           <option value="set">Set to value</option>
-                  <option value="clear">Clear field</option>
+            <option value="add" hidden disabled>Add tags, keep existing ones</option>
+            <option value="clear">Clear field</option>
         </select>
       </div>
 
@@ -362,6 +364,7 @@ async function openBulkEditModal() {
           New Value
         </label>
         <input type="text" id="ghl-utils-new-value" placeholder="Enter new value..." style="
+          box-sizing: border-box;
           width: 100%;
           padding: 10px 12px;
           border: 1px solid #d1d5db;
@@ -369,8 +372,8 @@ async function openBulkEditModal() {
           font-size: 14px;
           color: #111827;
         "/>
-        <p style="margin: 8px 0 0; font-size: 12px; color: #6b7280;">
-          Setting tags replaces existing tags. Separate tags with commas.
+        <p id="ghl-utils-tag-note" hidden style="margin: 8px 0 0; font-size: 12px; color: #6b7280;">
+          Separate tags with commas. "Set to value" replaces every existing tag.
         </p>
       </div>
 
@@ -382,9 +385,19 @@ async function openBulkEditModal() {
         margin-bottom: 20px;
       ">
         <p style="margin: 0; font-size: 13px; color: #6b7280;">
-          This change will update ${selected.length} contacts in location <strong>${locationId}</strong>.
+          This change will update ${countContacts(selected.length)} in location <strong>${locationId}</strong>.
         </p>
       </div>
+
+      <div id="ghl-utils-confirm" role="alert" hidden style="
+        border: 1px solid #a3340d;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: #111827;
+        overflow-wrap: anywhere;
+      "></div>
 
       <div style="display: flex; gap: 12px; justify-content: flex-end;">
         <button id="ghl-utils-cancel-btn" style="
@@ -408,7 +421,7 @@ async function openBulkEditModal() {
           font-weight: 500;
           cursor: pointer;
           transition: all 0.2s;
-        ">Apply Changes</button>
+        ">Review changes</button>
       </div>
 
       <div id="ghl-utils-progress-container" style="display: none; margin-top: 20px;">
@@ -432,6 +445,7 @@ async function openBulkEditModal() {
           color: #6b7280;
         ">Processing...</p>
       </div>
+      <div id="ghl-utils-results" role="status" style="margin-top: 16px; font-size: 14px; color: #111827;"></div>
     </div>
   `;
 
@@ -447,32 +461,105 @@ async function openBulkEditModal() {
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
 
-  // Add event listeners
-  document.getElementById('ghl-utils-close-modal').addEventListener('click', closeBulkEditModal);
-  document.getElementById('ghl-utils-cancel-btn').addEventListener('click', closeBulkEditModal);
-  modal.querySelector('#ghl-utils-apply-btn').addEventListener('click', event => {
-    if (event.isTrusted) applyBulkEdit({overlay, locationId, selected});
-  });
-
-  // Show/hide value input based on action
-  document.getElementById('ghl-utils-action-select').addEventListener('change', (e) => {
-    const valueContainer = document.getElementById('ghl-utils-value-container');
-    if (e.target.value === 'clear') {
-      valueContainer.style.display = 'none';
-    } else {
-      valueContainer.style.display = 'block';
-    }
-  });
+  setupBulkEditControls({overlay, modal, locationId, selected});
 }
 
-// Close bulk edit modal
-function closeBulkEditModal() {
-  const modal = document.getElementById('ghl-utils-bulk-edit-modal');
-  if (modal) {
-    modal.remove();
+// Edit, then review, then run. The results stay open until dismissed.
+function setupBulkEditControls({overlay, modal, locationId, selected}) {
+  const $ = id => modal.querySelector('#ghl-utils-' + id);
+  const field = $('field-select'), action = $('action-select'), value = $('new-value');
+  const cancel = $('cancel-btn'), apply = $('apply-btn'), confirmation = $('confirm');
+  const addOption = action.querySelector('[value="add"]');
+  let change = null;
+
+  function syncControls() {
+    const tags = field.value === 'tags';
+    addOption.hidden = addOption.disabled = !tags;
+    if (!tags && action.value === 'add') action.value = 'set';
+    $('value-container').style.display = action.value === 'clear' ? 'none' : 'block';
+    $('tag-note').hidden = !tags;
   }
-  bulkEditorState.isProcessing = false;
+  field.addEventListener('change', () => {
+    // Adding is the choice that cannot remove anything.
+    if (field.value === 'tags') { addOption.disabled = false; action.value = 'add'; }
+    syncControls();
+  });
+  action.addEventListener('change', syncControls);
+
+  function review(next) {
+    change = next;
+    for (const control of [field, action, value]) control.disabled = !!change;
+    confirmation.hidden = !change;
+    confirmation.textContent = change ? describeChange(change, selected.length) : '';
+    cancel.textContent = change ? 'Back' : 'Cancel';
+    apply.textContent = change ? 'Update ' + countContacts(selected.length) : 'Review changes';
+  }
+
+  $('close-modal').addEventListener('click', closeBulkEditModal);
+  cancel.addEventListener('click', () => {
+    if (change && !bulkEditorState.run) review(null);
+    else closeBulkEditModal();
+  });
+  apply.addEventListener('click', event => {
+    if (!event.isTrusted || bulkEditorState.run) return;
+    if (locationId !== listLocation() || selected.join() !== bulkEditorState.selectedContacts.join()) {
+      closeBulkEditModal();
+      showToast('The selection changed. Review it and reopen bulk edit.', 4000, 'warning');
+      return;
+    }
+    if (change) {
+      confirmation.hidden = true;
+      apply.style.display = 'none';
+      applyBulkEdit({overlay, modal, locationId, selected, change});
+      return;
+    }
+    if (!field.value) return showToast('Select a field to edit.', 3000, 'warning');
+    const tags = field.value === 'tags' ? parseTags(value.value) : null;
+    if (action.value !== 'clear' && !(tags ? tags.length : value.value.trim())) {
+      return showToast('Enter a new value.', 3000, 'warning');
+    }
+    review({
+      field: field.value, label: field.selectedOptions[0].textContent.replace(' (comma-separated)', ''),
+      action: action.value, value: tags || value.value
+    });
+  });
 }
+
+const countContacts = count => count + (count === 1 ? ' contact' : ' contacts');
+const parseTags = text => text.split(',').map(tag => tag.trim()).filter(Boolean);
+
+function describeChange({field, label, action, value}, count) {
+  const people = countContacts(count) + '?';
+  const who = ' on ' + people;
+  if (field === 'tags') {
+    if (action === 'add') return 'Add the tags ' + value.join(', ') + ' to ' + people + ' Existing tags stay.';
+    if (action === 'set') return 'Replace every existing tag with ' + value.join(', ') + who;
+    return 'Remove every tag' + who;
+  }
+  return action === 'clear' ? 'Clear ' + label + who : 'Set ' + label + ' to “' + value + '”' + who;
+}
+
+// Closing during an update stops it after the current batch and keeps the
+// results visible. Closing at any other time dismisses the dialog.
+function closeBulkEditModal() {
+  const {run} = bulkEditorState;
+  if (run?.active) {
+    run.stopped = true;
+    updateProgress(null, 'Stopping after the current batch...');
+    return;
+  }
+  document.getElementById('ghl-utils-bulk-edit-modal')?.remove();
+  bulkEditorState.run = null;
+}
+
+// The person moved to another page. Keep the results of a started update.
+function leaveBulkEditModal() {
+  if (!bulkEditorState.run || bulkEditorState.run.active) closeBulkEditModal();
+}
+
+window.addEventListener('beforeunload', event => {
+  if (bulkEditorState.run?.active) event.preventDefault();
+});
 
 // Fetch custom fields from GHL API
 async function fetchCustomFields(locationId) {
@@ -519,130 +606,157 @@ async function fetchCustomFields(locationId) {
 }
 
 // Apply bulk edit
-async function applyBulkEdit({overlay, locationId, selected}) {
-  if (bulkEditorState.isProcessing || !overlay.isConnected) return;
-  if (locationId !== listLocation() ||
-      selected.join() !== bulkEditorState.selectedContacts.join()) {
-    closeBulkEditModal();
-    showToast('The selection changed. Review it and reopen bulk edit.', 4000, 'warning');
-    return;
-  }
-  const field = document.getElementById('ghl-utils-field-select').value;
-  const action = document.getElementById('ghl-utils-action-select').value;
-  const newValue = document.getElementById('ghl-utils-new-value').value;
+async function applyBulkEdit({overlay, modal, locationId, selected, change}) {
+  const cancel = modal.querySelector('#ghl-utils-cancel-btn');
+  const progress = modal.querySelector('#ghl-utils-progress-container');
+  const run = bulkEditorState.run = {active: false, stopped: false, overlay, locationId};
 
-  // Validation
-  if (!field || !['set', 'clear'].includes(action)) {
-    showToast('⚠️ Please select a field to edit', 3000, 'warning');
-    return;
-  }
-
-  if (action !== 'clear' && !newValue.trim()) {
-    showToast('⚠️ Please enter a new value', 3000, 'warning');
-    return;
-  }
-
-  // Disable buttons
-  bulkEditorState.isProcessing = true;
-  document.getElementById('ghl-utils-apply-btn').disabled = true;
-  document.getElementById('ghl-utils-apply-btn').style.opacity = '0.6';
-  document.getElementById('ghl-utils-apply-btn').style.cursor = 'not-allowed';
-
-  // Show progress
-  document.getElementById('ghl-utils-progress-container').style.display = 'block';
-
-  // Process updates with rate limiting
-  const results = await processBulkUpdate(field, action, newValue, selected, locationId, overlay);
-  if (!overlay.isConnected || locationId !== listLocation()) return;
-
-  // Show results
-  const successCount = results.filter(r => r.success).length;
-  const failCount = results.filter(r => !r.success).length;
-
-  if (failCount === 0) {
-    showToast(`✅ Successfully updated ${successCount} contacts!`, 4000, 'success');
-  } else {
-    showToast(`⚠️ Updated ${successCount} contacts, ${failCount} failed. Check console for details.`, 5000, 'warning');
-    console.error('[GHL Utils] Failed updates:', results.filter(r => !r.success));
-  }
-
-  // Close modal
-  setTimeout(() => {
-    if (!overlay.isConnected) return;
-    closeBulkEditModal();
-    // Clear selection
-    bulkEditorState.selectedContacts = [];
-    hideBulkEditButton();
-  }, 2000);
-}
-
-// Process bulk update with rate limiting
-async function processBulkUpdate(field, action, newValue, selected, locationId, overlay) {
-  const results = [];
-  const total = selected.length;
-  const batchSize = 5; // Process 5 at a time to avoid rate limits
-  const delayBetweenBatches = 1000; // 1 second delay between batches
-
-  for (let i = 0; i < total; i += batchSize) {
-    if (!overlay.isConnected || locationId !== listLocation()) break;
-    const batch = selected.slice(i, i + batchSize);
-    const batchPromises = batch.map(contactId =>
-      updateContact(contactId, field, action, newValue)
-    );
-
-    const batchResults = await Promise.all(batchPromises);
-    results.push(...batchResults);
-
-    if (!overlay.isConnected || locationId !== listLocation()) break;
-    // Update progress
-    const progress = Math.round(((i + batch.length) / total) * 100);
-    updateProgress(progress, `Updated ${i + batch.length} of ${total} contacts...`);
-
-    // Delay before next batch (except for last batch)
-    if (i + batchSize < total) {
-      await new Promise(resolve => setTimeout(resolve, delayBetweenBatches));
+  async function execute(items, work, verb) {
+    run.active = true;
+    run.stopped = false;
+    cancel.textContent = 'Stop';
+    progress.style.display = 'block';
+    updateProgress(0, verb + ' 0 of ' + items.length + ' contacts...');
+    try {
+      return await processInBatches(items, work, run, verb);
+    } finally {
+      run.active = false;
+      progress.style.display = 'none';
+      cancel.textContent = 'Close';
     }
   }
 
+  const results = await execute(selected.map(contactId => ({contactId})),
+    ({contactId}) => updateContact(contactId, change, locationId), 'Updated');
+
+  let undone = [];
+  const undo = async () => {
+    const pending = results.filter(result => result.status === 'updated');
+    const restored = await execute(pending, async result => {
+      await putField(result.contactId, change.field, result.previous);
+      return {contactId: result.contactId, status: 'restored'};
+    }, 'Restored');
+    undone = restored;
+    for (const {contactId, status} of restored) {
+      if (status === 'restored') results.find(result => result.contactId === contactId).status = 'restored';
+    }
+    show();
+  };
+  const show = () => showBulkResults({modal, results, undone, locationId, undo});
+  show();
+}
+
+// Five contacts at a time with a pause, to stay within HighLevel's rate limits.
+async function processInBatches(items, work, run, verb) {
+  const batchSize = 5;
+  const results = [];
+  for (let i = 0; i < items.length; i += batchSize) {
+    if (i) await new Promise(resolve => setTimeout(resolve, 1000));
+    if (run.stopped || !run.overlay.isConnected || window.ghlUtilsAPI.getLocationId() !== run.locationId) break;
+    results.push(...await Promise.all(items.slice(i, i + batchSize).map(async item => {
+      try {
+        return await work(item);
+      } catch (error) {
+        return {contactId: item.contactId, status: 'failed', error: error.message};
+      }
+    })));
+    updateProgress(Math.round(results.length / items.length * 100),
+      verb + ' ' + results.length + ' of ' + items.length + ' contacts...');
+  }
+  for (const {contactId} of items.slice(results.length)) results.push({contactId, status: 'skipped'});
   return results;
 }
 
-// Update single contact via GHL API
-async function updateContact(contactId, field, action, newValue) {
-  try {
-    // Build update payload
-    const payload = {};
-
-    if (field.startsWith('customField.')) {
-      const customFieldId = field.replace('customField.', '');
-      payload.customFields = [{
-        id: customFieldId,
-        value: action === 'clear' ? '' : newValue
-      }];
-    } else if (field === 'tags') {
-      if (action === 'clear') {
-        payload.tags = [];
-      } else {
-        // Split comma-separated tags
-        const tags = newValue.split(',').map(t => t.trim()).filter(t => t);
-        payload.tags = tags;
-      }
-    } else {
-      // Standard field
-      payload[field] = action === 'clear' ? '' : newValue;
-    }
-
-    const response = await window.ghlUtilsAPI.put(`/contacts/${contactId}`, payload);
-
-    if (response.status !== 200) {
-      throw new Error(`API error ${response.status}`);
-    }
-
-    return { success: true, contactId, data: response.data };
-  } catch (error) {
-    console.error(`[GHL Utils] Error updating contact ${contactId}:`, error);
-    return { success: false, contactId, error: error.message };
+// Read the current value first. It is needed for undo, and to add tags
+// without losing any. A contact that cannot be read is left unchanged.
+async function updateContact(contactId, change, locationId) {
+  const {data} = await window.ghlUtilsAPI.get('/contacts/' + contactId);
+  const contact = data?.contact || data;
+  if (!contact || contact.id !== contactId || (contact.locationId && contact.locationId !== locationId)) {
+    throw new Error('Could not read the contact. It was not changed.');
   }
+  const previous = readField(contact, change.field);
+  let value = change.action === 'clear' ? (change.field === 'tags' ? [] : '') : change.value;
+  if (change.action === 'add') {
+    const known = new Set(previous.map(tag => String(tag).toLowerCase()));
+    const added = value.filter(tag => !known.has(tag.toLowerCase()));
+    if (!added.length) return {contactId, status: 'unchanged'};
+    value = [...previous, ...added];
+  }
+  await putField(contactId, change.field, value);
+  return {contactId, status: 'updated', previous};
+}
+
+function readField(contact, field) {
+  if (field === 'tags') {
+    if (contact.tags != null && !Array.isArray(contact.tags)) throw new Error('Could not read existing tags. The contact was not changed.');
+    return contact.tags || [];
+  }
+  if (!field.startsWith('customField.')) return contact[field] ?? '';
+  const id = field.slice('customField.'.length);
+  const entry = Array.isArray(contact.customFields) ? contact.customFields.find(item => item?.id === id) : null;
+  return entry?.value ?? entry?.fieldValue ?? entry?.field_value ?? contact.customField?.[id] ?? '';
+}
+
+async function putField(contactId, field, value) {
+  let payload = {[field]: value};
+  if (field.startsWith('customField.')) {
+    // The published API names this property differently from the app's own.
+    const key = await window.ghlUtilsAPI.usesToken() ? 'fieldValue' : 'value';
+    payload = {customFields: [{id: field.slice('customField.'.length), [key]: value}]};
+  }
+  const response = await window.ghlUtilsAPI.put('/contacts/' + contactId, payload);
+  if (response.status !== 200) throw new Error('API error ' + response.status);
+}
+
+// List what happened to every contact, with a link to check each one.
+function showBulkResults({modal, results, undone, locationId, undo}) {
+  const container = modal.querySelector('#ghl-utils-results');
+  container.replaceChildren();
+  const failedUndo = undone.filter(result => result.status === 'failed');
+  const groups = [
+    ['Updated', results.filter(result => result.status === 'updated')],
+    ['Restored', results.filter(result => result.status === 'restored')],
+    ['Already had these tags', results.filter(result => result.status === 'unchanged')],
+    ['Failed, check these', results.filter(result => result.status === 'failed'), true],
+    ['Could not be restored', failedUndo, true],
+    ['Not started', results.filter(result => result.status === 'skipped'), true]
+  ];
+  for (const [title, items, open] of groups) {
+    if (!items.length) continue;
+    const details = document.createElement('details');
+    details.open = !!open;
+    const summary = document.createElement('summary');
+    summary.textContent = title + ': ' + items.length;
+    details.append(summary);
+    for (const {contactId, error} of items) {
+      const row = document.createElement('div');
+      const link = document.createElement('a');
+      link.href = GHLCommands.buildUrl('contact', contactId, locationId);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = contactId;
+      row.append(link, error ? ' ' + error : '');
+      details.append(row);
+    }
+    container.append(details);
+  }
+  if (!results.some(result => result.status === 'updated')) return;
+  const button = document.createElement('button');
+  button.id = 'ghl-utils-undo-btn';
+  button.type = 'button';
+  button.textContent = 'Undo these updates';
+  button.style.cssText = 'margin-top: 12px; padding: 10px 20px; border: 1px solid #a3340d; background: white; color: #a3340d; border-radius: 6px; font-size: 14px; cursor: pointer;';
+  button.addEventListener('click', event => {
+    if (!event.isTrusted) return;
+    if (window.ghlUtilsAPI.getLocationId() !== locationId) {
+      showToast('Return to the original location to undo.', 4000, 'warning');
+      return;
+    }
+    button.disabled = true;
+    undo();
+  });
+  container.append(button);
 }
 
 // Update progress bar
@@ -650,7 +764,7 @@ function updateProgress(percent, text) {
   const progressBar = document.getElementById('ghl-utils-progress-bar');
   const progressText = document.getElementById('ghl-utils-progress-text');
 
-  if (progressBar) {
+  if (progressBar && percent !== null) {
     progressBar.style.width = `${percent}%`;
   }
 
