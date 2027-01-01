@@ -2,7 +2,7 @@
 
 A free, open-source Chrome extension for people who build and maintain GoHighLevel accounts. Find a workflow, inspect a contact and open its audit history from the keyboard. No signup, activation or paywall.
 
-[Download the extension](https://github.com/FordanG/vendrato-ghl-utils/releases/latest) · [Installation guide](https://ghlutils.com/install.html) · [Command reference](https://ghlutils.com/guide.html) · [Privacy](https://ghlutils.com/privacy.html)
+[Download the extension](https://github.com/FordanG/vendrato-ghl-utils/releases/latest) · [Installation guide](https://ghlutils.com/install) · [Command reference](https://ghlutils.com/guide) · [Privacy](https://ghlutils.com/privacy)
 
 ![GHL Utils workflow search with synthetic data](docs/command-search.png)
 
@@ -26,7 +26,9 @@ Press `/` outside an editor in a HighLevel location. The slash is already filled
 
 Open a workflow, click the extension icon and select **Save this page**. Save it as `onboard`. Type `/onboard` in that location to return to the workflow. The same shortcut can refer to a different workflow in each location. Shortcuts stay in this browser profile.
 
-The toolbar popup accepts IDs and supported links. Use the in-page palette to search by name. Ctrl+Shift+K (Mac Command+Shift+K) opens the palette. Alt+Shift+E (Mac Option+Shift+B) checks for a page builder, including on custom HTTPS pages.
+In the in-page palette, type `/c #ABC123` to open a short ID or `/w "NewClientWelcome"` to search for a long name. Repeated names are marked **Same name**. Right-click a result or press **Shift+F10** to copy a link or ID, or switch between a contact and its audit log.
+
+In the toolbar popup, use double quotes around names to start a search in the current HighLevel tab. Single words without quotes still work as IDs. The popup also accepts supported links. Ctrl+Shift+K (Mac Command+Shift+K) opens the palette. Alt+Shift+E (Mac Option+Shift+B) checks for a page builder, including on custom HTTPS pages.
 
 ## White-label domains
 
@@ -52,8 +54,12 @@ GHL_TEST_DIR=build-system/dist node --test tests/*.test.cjs
 
 Load `build-system/dist` as an unpacked extension to test the packaged files. For the optional isolated browser test, install Playwright locally, run `npx playwright install chromium`, and run `node tests/browser.cjs`, `node tests/browser-editing.cjs` and `node tests/browser-domains.cjs`. They intercept HighLevel requests and use only sample records.
 
+## Website
+
+The static site source lives in [website/](website/README.md). Run `npm --prefix website test` to build the ZIP, render the site and check its links and metadata. Publishing is separate from merging source changes.
+
 ## Contribute
 
-Issues and pull requests are welcome. Include browser and extension versions, steps to reproduce and a minimal synthetic example. Keep keys, personal records and real account identifiers out of public issues. Report sensitive problems through [support](https://ghlutils.com/support.html).
+Issues and pull requests are welcome. Include browser and extension versions, steps to reproduce and a minimal synthetic example. Keep keys, personal records and real account identifiers out of public issues. Report sensitive problems through [support](https://ghlutils.com/support).
 
 Created by [Vendrato](https://vendrato.com/). Inspired by the keyboard-driven workflow of [SN Utils](https://snutils.com/). Independent project with no HighLevel affiliation or endorsement. [MIT license](LICENSE). The Vendrato name and brand marks identify the original publisher. The license does not grant trademark rights.

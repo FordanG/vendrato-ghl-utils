@@ -1,0 +1,19 @@
+<h1>How to bulk edit GoHighLevel contacts without losing tags</h1>
+<p>Choose <strong>Add tags, keep existing ones</strong> to add a tag to several contacts. Choosing <strong>Set to value</strong> instead replaces every tag on each selected contact.</p>
+<h2>Try one contact first</h2>
+<p>Suppose a contact already has the tags <code>customer</code> and <code>north</code>. You want to add <code>workshop</code> and keep both. Start with a test contact in the right location. The GHL Utils bulk editor is in beta and updates real records.</p>
+<ol>
+<li>With <a href="/install">GHL Utils installed</a>, open the contact list with <code>/contacts</code>. Check the box beside the test contact and choose <strong>Bulk Edit (1)</strong>.</li>
+<li>Under <strong>Select Field to Edit</strong>, choose <strong>Tags (comma-separated)</strong>. Check that the action says <strong>Add tags, keep existing ones</strong>. Enter <code>workshop</code> in <strong>New Value</strong>.</li>
+<li>Choose <strong>Review changes</strong>. Read the location ID, contact count and proposed change. Choose <strong>Back</strong> to correct anything, or <strong>Update 1 contact</strong> to apply it.</li>
+<li>Expand <strong>Updated</strong> and open the contact ID in the results. Check that all three tags are present. Then select the remaining rows and repeat, checking that the count matches your selection.</li>
+</ol>
+<h2>Which action should I choose?</h2>
+<table class="shortcuts"><caption class="sr">Effects of bulk edits on selected contacts</caption><tbody>
+<tr><th scope="row">Add tags, keep existing ones</th><td>Enter one or more tags separated by commas. A contact that already has all of them appears under <strong>Already had these tags</strong>.</td></tr>
+<tr><th scope="row">Set to value</th><td>Give the selected contacts the same value for one field, such as City. For Tags, this replaces the entire list.</td></tr>
+<tr><th scope="row">Clear field</th><td>Remove the selected field’s value. For Tags, this removes every tag.</td></tr>
+</tbody></table>
+<h2>Can I stop or undo an update?</h2>
+<p><strong>Stop</strong> lets the current batch finish. Check <strong>Not started</strong> for contacts the editor skipped. Open IDs under <strong>Failed, check these</strong> to inspect the records before retrying. Check your <a href="/guide#field-inspector">location and access settings</a> if you can read contacts but lack permission to update them.</p>
+<p>Keep the results open in the original location. <strong>Undo these updates</strong> tries to write the previous field values back to the updated contacts. This can overwrite newer edits to that field. Check <strong>Restored</strong> and <strong>Could not be restored</strong> before closing. Once you dismiss the results, the undo button is gone.</p>

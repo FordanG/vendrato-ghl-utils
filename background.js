@@ -12,11 +12,16 @@ async function openNextTo(tab, url) {
   return {success: true, url};
 }
 
-// Outside HighLevel, use the domain where the user last opened a location.
-async function destinationHost(tab) {
-  const current = GHLCommands.locationHost(tab.url);
+// An approved agency tab can be on its dashboard, sign-in or builder page
+// without a /location/ path. Keep those links on the agency's own domain.
+async function destinationHost(tab, fallbackId) {
+  const current = GHLDomains.appHost(tab.url);
+  if (current && !fallbackId) return current;
+  const {locationHost, locationId} = await chrome.storage.sync.get(['locationHost', 'locationId']);
+  // A different tab may have updated the synced fallback while the popup was open.
+  if (fallbackId && locationId !== undefined &&
+      (locationId !== fallbackId || (current && locationHost && current !== locationHost))) return null;
   if (current) return current;
-  const {locationHost} = await chrome.storage.sync.get(['locationHost']);
   return GHLCommands.allowedHost(locationHost) ? locationHost : undefined;
 }
 
@@ -30,7 +35,10 @@ async function handleNavigation(request, tab, fromPopup = false) {
   const {type, id, contactId} = request;
   if (typeof type !== 'string') return fail('Invalid destination.');
   if (contactId != null && !GHLCommands.validId(contactId)) return fail('Invalid contact ID.');
-  const host = await destinationHost(tab);
+  const host = await destinationHost(tab, current.locationId ? undefined : locationId);
+  if (host === null || (fromPopup && request.sourceHost && request.sourceHost !== GHLCommands.locationHost(tab.url))) {
+    return fail('The location or domain changed. Open the intended HighLevel location first.');
+  }
   let url = type === 'section' ? GHLCommands.sectionUrl(request.command, locationId, host)
     : GHLCommands.buildUrl(type, id, locationId, host);
   if (!url) return fail('Choose a supported command and a valid ID.');
@@ -49,7 +57,10 @@ async function openPageBuilder(tab) {
 // enough to offer the choice. It never grants access by itself.
 function looksLikeHighLevel(url) {
   const host = GHLCommands.siteHost(url);
-  return !!host && !GHLCommands.allowedHost(host) && /^\/v2\/location\/[a-zA-Z0-9_-]+(?:\/|$)/.test(new URL(url).pathname);
+  if (!host || GHLCommands.allowedHost(host)) return false;
+  const path = new URL(url).pathname;
+  return /^\/v2\/location\/[a-zA-Z0-9_-]{1,128}(?:\/|$)/.test(path) ||
+    /^\/location\/[a-zA-Z0-9_-]{1,128}\/(?:workflow|page-builder)\/[a-zA-Z0-9_-]{1,128}(?:\/|$)/.test(path);
 }
 
 async function checkDomain(tab) {

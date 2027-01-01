@@ -30,7 +30,7 @@ for (const file of files) fs.copyFileSync(path.join(root,file),path.join(dist,fi
 const zip = path.join(__dirname,'ghl-utils-v'+manifest.version+'.zip');
 execFileSync('python3', ['-c',`
 from pathlib import Path
-from zipfile import ZipFile, ZipInfo
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import sys
 with ZipFile(sys.argv[1], 'w') as package:
     for path in sorted(Path('.').rglob('*')):
@@ -38,7 +38,7 @@ with ZipFile(sys.argv[1], 'w') as package:
             entry = ZipInfo(path.as_posix(), date_time=(2026,1,1,0,0,0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            package.writestr(entry, path.read_bytes())
+            package.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
 `,zip],{cwd:dist});
 const checksum = crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');
 fs.writeFileSync(zip+'.sha256',checksum+'  '+path.basename(zip)+'\n');

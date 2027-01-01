@@ -32,6 +32,12 @@
     input.setAttribute('aria-activedescendant',row.id);
     if (!$('home').hidden) row.scrollIntoView({block:'nearest'});
   }
+  // Keep existing single-token IDs working. Quotes make a one-word name
+  // explicit, and a name with spaces can't be mistaken for an ID.
+  function lookup(text) {
+    const query=C.nameQuery(text);
+    return query!==null && (/^\/\S+\s+"/.test(text) || /\s/.test(query)) ? query : null;
+  }
   function render() {
     rows = C.suggest(input.value,ctx);
     if (!input.value.trim()) rows.sort((a,b) => Number(!!b.custom) - Number(!!a.custom));
@@ -48,7 +54,8 @@
       const el = document.createElement('div'), name=document.createElement('code'), key=document.createElement('kbd');
       name.textContent=item.command;
       el.className='option'; el.id='command-'+index; el.setAttribute('role','option');
-      el.append(name,document.createTextNode(item.description));
+      const search=lookup(C.complete(input.value,item))!==null;
+      el.append(name,document.createTextNode(search ? 'Search in HighLevel' : item.description));
       if (item.aliases.length) {key.textContent=item.aliases[0];el.append(key);}
       el.addEventListener('click',()=>choose(item));
       list.append(el);
@@ -68,13 +75,29 @@
     if (item && !item.custom && !['section','builder'].includes(item.type) &&
         !(item.type==='audit' && ctx.contactId) && str.trim()===item.command) {
       fill(item);
-      note('error','Paste an ID or link here. For name search, press / inside HighLevel.');
+      note('error',['workflow','contact','audit'].includes(item.type)
+        ? 'Paste a link, enter an ID or put a name in double quotes.'
+        : 'Paste a link or enter an ID.');
+      return;
+    }
+    const query=lookup(str);
+    if (query!==null) {
+      if (!query || query.length>150 || /[<>]/.test(query)) return note('error','Enter a name of up to 150 characters between double quotes.');
+      if (!active?.locationId) return note('error','Open the HighLevel location you want to search first.');
+      try {
+        const res=await chrome.tabs.sendMessage(tab.id, {
+          action:'searchPalette', text:str, locationId:active.locationId, host:C.locationHost(tab.url)
+        });
+        if (res?.success) return window.close();
+        note('error',res?.error || 'Unable to search this tab.');
+      } catch {note('error','Refresh the HighLevel tab before searching.');}
       return;
     }
     const parsed=C.parse(str,ctx);
     if (parsed.error) return note('error',parsed.error);
     try {
-      const response = parsed.type==='builder' ? await message('openPageBuilder') : await message('navigate',parsed);
+      const response = parsed.type==='builder' ? await message('openPageBuilder') :
+        await message('navigate',{...parsed,sourceHost:C.locationHost(tab?.url)});
       if (!response?.success) return note('error',response?.error || 'Unable to open this destination.');
       window.close();
     } catch {note('error','Reload the HighLevel tab and try again.');}
@@ -128,24 +151,34 @@
     if (data.authMethod==='pit' && !data.ghlApiKey) return note('settingsMessage','Enter a Private Integration Token.',true);
     if (data.aiAnalysisEnabled && !data.openaiApiKey) return note('settingsMessage','Enter your OpenAI API key or disable AI analysis.',true);
     try {
+      // Keep the ID and domain paired. Saving an unrelated toggle should not
+      // overwrite the last location saved by another tab.
+      if (data.locationId===(settings.locationId || '')) delete data.locationId;
+      else data.locationHost=GHLDomains.appHost(tab?.url) || 'app.gohighlevel.com';
       await GHLSettings.set(data);
-      settings=data;
+      settings={...settings,...data};
       identify();
       for (const [action,enabled] of [['updateQuickNavSetting',data.quickNavEnabled],['updateFieldInspectorSetting',data.fieldInspectorEnabled]]) {
         if (active.locationId) chrome.tabs.sendMessage(tab.id,{action,enabled}).catch(()=>{});
       }
       note('settingsMessage','Saved. Refresh HighLevel to apply all changes.');
+      if ($('exportProgress').classList.contains('problem')) note('exportProgress');
       refreshShortcuts();
     } catch {note('settingsMessage','Unable to save. Please try again.',true);}
   };
   $('exportAllWorkflows').onclick=async()=>{
     if (!active.locationId) return note('settingsMessage','Open the HighLevel location to export first.',true);
-    if (settings.aiAnalysisEnabled && settings.aiConsentVersion===1 &&
+    const includeAI=settings.aiAnalysisEnabled===true && settings.aiConsentVersion===1;
+    if ($('aiAnalysisToggle').checked!==includeAI ||
+        (includeAI && $('openaiApiKeyInput').value.trim()!==settings.openaiApiKey)) {
+      return note('exportProgress','Save your AI settings before exporting workflows.',true);
+    }
+    if (includeAI &&
       !confirm('Send each workflow to OpenAI for analysis during export? Your API usage will be billed.')) return;
     $('exportAllWorkflows').disabled=true;
     note('exportProgress','Preparing export…');
     try {
-      const res=await chrome.tabs.sendMessage(tab.id,{action:'exportAllWorkflows',includeAI:settings.aiAnalysisEnabled===true && settings.aiConsentVersion===1,locationId:active.locationId});
+      const res=await chrome.tabs.sendMessage(tab.id,{action:'exportAllWorkflows',includeAI,locationId:active.locationId});
       note('exportProgress',res?.success?(res.failed?'Exported with problems. '+res.failed+' of '+res.total+' workflows could not be loaded. See the Error column.':'Export complete.'):res?.error || 'Export failed.');
     } catch {note('exportProgress','Reload the HighLevel tab and try again.');}
     finally {$('exportAllWorkflows').disabled=false;}
@@ -208,12 +241,17 @@
       row.className='saved-row';name.textContent=host;
       remove.type='button';remove.textContent='Turn off';remove.setAttribute('aria-label','Turn off '+host);
       remove.onclick=async()=>{
+        remove.disabled=true;
+        note('settingsMessage');
         try {
-          await chrome.permissions.remove({origins:[GHLDomains.pattern(host)]});
-          await message('syncDomains');
-          await init();
+          const removed=await chrome.permissions.remove({origins:[GHLDomains.pattern(host)]});
+          const response=await message('syncDomains').catch(()=>null);
+          const hosts=await init();
+          if (!removed || hosts.includes(host)) throw Error();
+          if (!response?.success) return note('settingsMessage','Access removed. Reload GHL Utils and refresh open tabs to finish updating.',true);
           note('settingsMessage','Turned off for '+host+'. Refresh its open tabs.');
         } catch {note('settingsMessage','Could not turn off this domain. Try again.',true);}
+        finally {remove.disabled=false;}
       };
       row.append(name,remove);
       return row;
@@ -221,17 +259,20 @@
   }
   $('enableDomain').onclick=async()=>{
     note('error');
+    const host=domainHost;
+    $('enableDomain').disabled=true;
     try {
       // Chrome needs this call to come straight from the click. The popup may
       // close behind the prompt, so the service worker finishes the setup.
-      const granted=await chrome.permissions.request({origins:[GHLDomains.pattern(domainHost)]});
-      if (!granted) return;
-      const host=domainHost;
-      const response=await message('syncDomains');
-      if (!response?.success) throw Error();
-      await init();
+      const granted=await chrome.permissions.request({origins:[GHLDomains.pattern(host)]});
+      if (!granted) return note('error','Access was not granted. Choose Turn on to try again.');
+      const response=await message('syncDomains').catch(()=>null);
+      const hosts=await init();
+      if (!hosts.includes(host)) throw Error();
+      if (!response?.success) return note('error','Access granted. Reload GHL Utils and refresh the page to finish updating.');
       offerDomain('GHL Utils is on for '+host+'. Press / on the page to search.',false);
     } catch {note('error','Could not turn on this domain. Try again.');}
+    finally {$('enableDomain').disabled=false;}
   };
 
   async function init() {
@@ -252,6 +293,7 @@
       }).catch(()=>{});
     }
     await refreshShortcuts();
+    return hosts;
   }
   $('settingsBtn').disabled=true;
   init().catch(()=>note('error','Could not load settings. Reopen the extension.'));

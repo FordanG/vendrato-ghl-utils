@@ -1,0 +1,61 @@
+<h1>GoHighLevel keyboard shortcuts with GHL Utils</h1>
+<p>Open a HighLevel location and press <kbd>/</kbd> outside a text field. The command palette starts with the slash already filled in.</p>
+<nav aria-label="In this guide"><a href="#commands">Commands</a><a href="#quick-search">Find records</a><a href="#workflow-debugging">Audit logs</a><a href="#field-inspector">Contact tools</a><a href="#ai-analysis">Workflow analysis</a><a href="#custom">Custom shortcuts</a></nav>
+<ul class="topics">
+<li><a href="/white-label-domains">Set up a white-label domain</a></li>
+<li><a href="/workflow-troubleshooting">Trace a missing email</a></li>
+<li><a href="/bulk-contact-editing">Bulk edit contacts and tags</a></li>
+<li><a href="/workflow-export">Export workflows to CSV</a></li>
+</ul>
+<h2 id="commands">Command reference</h2>
+<p>Replace <code>&lt;id&gt;</code> with a record ID. The shorter key sequences work outside the palette. For example, press <kbd>g</kbd> then <kbd>w</kbd> within a second to go to Workflows.</p>
+<div class="finder" hidden>
+<label for="filter">Find a command</label>
+<input type="search" id="filter" placeholder="Try audit, /w or g c" autocomplete="off" autocapitalize="off" aria-controls="command-list" spellcheck="false">
+<p id="count" role="status"></p>
+</div>
+<table id="command-list" class="shortcuts">
+<caption class="sr">GHL Utils commands, tasks, alternate commands and quick keys</caption>
+<tbody>
+<tr><th scope="row"><code>/w welcome</code></th><td>Find a workflow by name<small>/workflow</small></td></tr>
+<tr><th scope="row"><code>/c alex</code></th><td>Find a contact by name<small>/contact</small></td></tr>
+<tr><th scope="row"><code>/a</code></th><td>Open the current contact’s audit log<small>/audit</small></td></tr>
+<tr><th scope="row"><code>/a alex</code></th><td>Find a contact’s audit log by name<small>/audit</small></td></tr>
+<tr><th scope="row"><code>/f &lt;id&gt;</code></th><td>Open a form by ID<small>/form</small></td></tr>
+<tr><th scope="row"><code>/p &lt;id&gt;</code></th><td>Open a funnel or page by ID<small>/page</small></td></tr>
+<tr><th scope="row"><code>/s &lt;id&gt;</code></th><td>Open a survey by ID<small>/survey</small></td></tr>
+<tr><th scope="row"><code>/builder</code></th><td>Edit a supported page in the builder<small>/b · /pb</small></td></tr>
+<tr><th scope="row"><code>/contacts</code></th><td>Open Contacts<small>g c</small></td></tr>
+<tr><th scope="row"><code>/workflows</code></th><td>Open Workflows<small>g w</small></td></tr>
+<tr><th scope="row"><code>/opportunities</code></th><td>Open Opportunities<small>/o · g o</small></td></tr>
+<tr><th scope="row"><code>/conversations</code></th><td>Open Conversations<small>/v · g v</small></td></tr>
+<tr><th scope="row"><code>/calendars</code></th><td>Open Calendars<small>/calendar · g a</small></td></tr>
+<tr><th scope="row"><code>/funnels</code></th><td>Open Funnels and websites<small>g f</small></td></tr>
+<tr><th scope="row"><code>/dashboard</code></th><td>Open Dashboard<small>/d · g d</small></td></tr>
+<tr><th scope="row"><code>/settings</code></th><td>Open Settings<small>g s</small></td></tr>
+</tbody></table>
+<p id="no-match" hidden>No commands match. <button type="button">Show all commands</button></p>
+<p>Open the palette with Ctrl+Shift+K (Mac ⌘+Shift+K). Open a supported page in its builder with Alt+Shift+E (Mac Option+Shift+B). Check <code>chrome://extensions/shortcuts</code> if your browser uses a different combination.</p>
+<h2 id="quick-search">Find a record</h2>
+<p>Type <code>w welcome</code> after the slash. Use the arrow keys to select a matching workflow, then press <kbd>Enter</kbd>. Hold <kbd>Ctrl</kbd> or <kbd>⌘</kbd> while pressing Enter to open it in a new tab. Use <kbd>Tab</kbd> to complete a command or <kbd>Esc</kbd> to dismiss the palette.</p>
+<p>For names that look like IDs, put the name in double quotes, as in <code>/w "NewClientWelcome"</code>. To open a known ID directly, add <code>#</code> before it, as in <code>/c #ABC123</code>. Both forms work with <code>/w</code>, <code>/c</code> and <code>/a</code> in the palette.</p>
+<p>In the toolbar popup, enter <code>/c "Alex"</code> to start a search in the current HighLevel tab. Keep the quotes around a single word or the popup treats it as an ID. The popup also accepts supported HighLevel links. A bare ID defaults to a workflow. To choose a different resource, use the arrow keys or highlight an ID on a HighLevel page and right-click it.</p>
+<h3>How do I share the right workflow?</h3>
+<p>Search for its full name. Among returned matches, exact names come first, followed by names starting with your query. For two workflows named “Welcome”, compare the IDs or open each in a new tab. Right-click the correct result and select Copy link. Share the URL only with teammates who have access to that location.</p>
+<p>Prefer the keyboard? Press <kbd>Shift</kbd> + <kbd>F10</kbd> on a selected result. Choose <strong>Copy link</strong> or <strong>Copy ID</strong> with the arrow keys and press Enter. From a contact result you can also jump straight to <strong>View audit logs</strong>.</p>
+<h2 id="workflow-debugging">Follow a contact through a workflow</h2>
+<ol><li>On a contact’s details page, use <code>/a</code> or select the audit log button.</li><li>Find the event you want to investigate. Click its workflow ID to open execution history filtered to that contact.</li><li>Check which action ran and whether the contact reached the next step.</li></ol>
+<p><a href="/workflow-troubleshooting">Troubleshoot a missing workflow email</a></p>
+<h2 id="field-inspector">Inspect contact fields</h2>
+<p>Choose Inspect Fields on a contact or use the eye control in the list. Search by field, hide empty values or copy a value. The filled-field preference is saved.</p>
+<p>Start with Current sign-in in the extension’s settings. If your account needs a Private Integration Token, create one for the right location with the permissions the tool needs, including <code>contacts.readonly</code> and <code>locations/customFields.readonly</code> for inspection. Choose Private Integration Token in Settings, enter it and save. Refresh the tab. Switch tokens when changing accounts.</p>
+<h3 id="bulk-edit">Bulk editing</h3>
+<p>Select contacts in a list, then open the bulk editor. Check the location, selected contacts and values before applying a change. This updates real records and requires write access. <a href="/bulk-contact-editing">Test adding a tag and learn how to undo changes</a>.</p>
+<h2 id="ai-analysis">Analyze and export workflows</h2>
+<p>Open a workflow, click the extension icon and choose Analyze workflow. To export workflows for the current location, open Settings and choose Export all workflows to CSV. <a href="/workflow-export">Check the CSV for missing details and errors</a>.</p>
+<p>Local analysis works without OpenAI. To add AI summaries, enable Include OpenAI analysis, enter your own API key and save. Running an analysis or confirming an AI export sends workflow JSON to OpenAI and can incur charges for each workflow. Review the data and your account permissions first.</p>
+<h2 id="custom">Create a custom command</h2>
+<p>Shortcuts are free. Each one stays in the HighLevel location where you created it.</p>
+<ol><li>Open the extension popup and confirm the current location.</li><li>Open a workflow and choose Save this page, or choose Shortcuts and enter a destination and ID. Use a short name like <code>onboard</code> and save.</li><li>Type <code>/onboard</code> in that location. In a different location you can assign the same name to a different workflow.</li></ol>
+<p>Names start with a letter and contain 2–24 letters, digits, hyphens or underscores. Built-in commands are reserved. Manage or delete shortcuts in the popup. Uninstalling clears local shortcuts and keys.</p>
+<p><a href="/white-label-domains">Set up an agency domain</a> · <a href="/install">Installation instructions</a> · <a href="/support">Get help</a></p>

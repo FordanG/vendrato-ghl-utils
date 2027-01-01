@@ -45,3 +45,13 @@
 !/tests/
 /tests/*
 !/tests/*.cjs
+
+!/website/
+/website/public/
+/website/.netlify/
+/website/**/__pycache__/
+/website/**/.DS_Store
+/website/**/.env*
+/website/**/*.zip
+/website/**/*.zip.sha256
+/website/node_modules/

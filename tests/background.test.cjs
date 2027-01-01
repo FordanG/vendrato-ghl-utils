@@ -370,3 +370,119 @@ test('the popup is offered a domain only when HighLevel is running there', async
   assert.equal((await other.call(check, popup)).available, false);
   assert.equal(other.injections.length, 1);
 });
+
+test('agency sign-in and builder pages retain the approved host and never mix fallback locations', async () => {
+  const {call, page, synced, tab, created} = setup(agency + '/login', [approved]);
+  const cmd = {action:'navigate', type:'form', id:'f1', locationId:'clinic'};
+  assert.equal((await call(cmd, popup)).url, agency + '/v2/location/clinic/form-builder-v2/f1');
+  page.__NUXT__ = {pageData:{pageId:'entry', locationId:'clinic'}};
+  assert.equal((await call({action:'openPageBuilder'}, popup)).url, agency + '/location/clinic/page-builder/entry');
+  Object.assign(synced, {locationId:'clinic', locationHost:'app.gohighlevel.com'});
+  assert.equal((await call(cmd, popup)).success, false);
+  tab.url = 'https://example.com/';
+  synced.locationId = 'another';
+  assert.equal((await call(cmd, popup)).success, false);
+  tab.url = contacts;
+  assert.equal((await call({...cmd,sourceHost:'crm.agency.example'}, popup)).success, false);
+  assert.equal(created.length, 2);
+});
+
+test('direct white-label workflow and page builder links offer access before the app loads', async () => {
+  for (const path of ['/location/clinic/workflow/wf/status', '/location/clinic/page-builder/landing']) {
+    const {call, injections} = setup(agency + path);
+    const info = await call({action:'checkDomain'}, popup);
+    assert.equal(info.available, true);
+    assert.equal(info.host, 'crm.agency.example');
+    assert.equal(injections.length, 0);
+  }
+});
+
+// Run the popup's actual click and submit handlers with only the DOM methods they use.
+async function openPopup(url, prefs = {}, origins = []) {
+  const elements = {}, writes = [], commands = [], prompts = [];
+  function element() {
+    const classes = new Set();
+    return {
+      value:'', children:[], add() {}, addEventListener() {}, setAttribute() {}, removeAttribute() {}, scrollIntoView() {},
+      classList: {toggle: (name,on) => on ? classes.add(name) : classes.delete(name), contains: name => classes.has(name)},
+      replaceChildren(...items) {this.children = items;}, append(...items) {this.children.push(...items);}
+    };
+  }
+  const document = {
+    getElementById: id => elements[id] ||= element(), createElement: element,
+    createTextNode: text => text, querySelectorAll: () => []
+  };
+  const chrome = {
+    permissions: {getAll: async () => ({origins})},
+    tabs: {query: async () => [{id:48,url}], sendMessage: async (id, body) => {commands.push(body); return {success:true};}},
+    runtime: {
+      onMessage:{addListener() {}},
+      sendMessage:async req => req.action === 'checkDomain' ? {available:true, host:new URL(url).hostname} : {success:true, aliases:[]}
+    }
+  };
+  const GHLSettings = {get:async () => prefs, set:async data => writes.push(data)};
+  const env = vm.createContext({
+    chrome, document, GHLSettings, URL, Option:function() {}, window:{scrollTo() {}},
+    confirm: text => {prompts.push(text); return true;}
+  });
+  for (const file of ['commands.js','domains.js','popup.js']) vm.runInContext(source(file),env,{filename:file});
+  await new Promise(resolve => setImmediate(resolve));
+  return {elements, chrome, writes, commands, prompts};
+}
+
+test('popup verifies actual Chrome permissions when turning a white-label site on or off', async () => {
+  const origins = [];
+  const {elements, chrome} = await openPopup(agency + '/login', {}, origins);
+  chrome.permissions.request = async () => false;
+  await elements.enableDomain.onclick();
+  assert.match(elements.error.textContent, /not granted/);
+  assert.equal(elements.enableDomain.disabled, false);
+  chrome.permissions.request = async () => true;
+  await elements.enableDomain.onclick();
+  assert.match(elements.error.textContent, /Could not turn on/);
+  chrome.permissions.request = async () => {origins.push(approved); return true;};
+  await elements.enableDomain.onclick();
+  assert.match(elements.domainText.textContent, /is on for crm.agency.example/);
+  const remove = () => elements.domainList.children[0].children[1].onclick();
+  chrome.permissions.remove = async () => false;
+  await remove();
+  assert.match(elements.settingsMessage.textContent, /Could not turn off/);
+  assert.equal(elements.domains.hidden, false);
+  chrome.permissions.remove = async () => {origins.pop(); return true;};
+  await remove();
+  assert.match(elements.settingsMessage.textContent, /Turned off/);
+  assert.equal(elements.domains.hidden, true);
+});
+
+test('popup saves a new fallback ID with its domain and leaves an unchanged pair untouched', async () => {
+  const {elements, writes} = await openPopup(agency + '/login', {locationId:'clinic'}, [approved]);
+  elements.settingsBtn.onclick();
+  const save = () => elements.preferences.onsubmit({preventDefault() {}});
+  await save();
+  assert.equal('locationId' in writes[0], false);
+  assert.equal('locationHost' in writes[0], false);
+  elements.locationIdInput.value = 'office';
+  await save();
+  assert.equal(writes[1].locationId, 'office');
+  assert.equal(writes[1].locationHost, 'crm.agency.example');
+});
+
+test('export waits for unsaved AI consent and key changes before confirmation or any request', async () => {
+  const prefs = {aiAnalysisEnabled:true, aiConsentVersion:1, openaiApiKey:'sample'};
+  const {elements, prompts, commands} = await openPopup(contacts, prefs);
+  elements.settingsBtn.onclick();
+  elements.aiAnalysisToggle.checked = false;
+  await elements.exportAllWorkflows.onclick();
+  assert.match(elements.exportProgress.textContent, /Save your AI settings/);
+  elements.aiAnalysisToggle.checked = true;
+  elements.openaiApiKeyInput.value = 'changed';
+  await elements.exportAllWorkflows.onclick();
+  assert.equal(prompts.length, 0);
+  assert.equal(commands.length, 0);
+  elements.aiAnalysisToggle.checked = false;
+  await elements.preferences.onsubmit({preventDefault() {}});
+  await elements.exportAllWorkflows.onclick();
+  assert.equal(prompts.length, 0);
+  assert.equal(commands.at(-1).action, 'exportAllWorkflows');
+  assert.equal(commands.at(-1).includeAI, false);
+});
