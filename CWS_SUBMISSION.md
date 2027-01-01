@@ -11,8 +11,8 @@ GHL Utils is an independent, open-source extension from Vendrato. HighLevel does
 | Language | English |
 | Suggested category | Workflow & Planning |
 | Homepage | [GHL Utils](https://ghlutils.com/) |
-| Support | [GHL Utils support](https://ghlutils.com/support.html) |
-| Privacy | [Privacy policy](https://ghlutils.com/privacy.html) |
+| Support | [GHL Utils support](https://ghlutils.com/support) |
+| Privacy | [Privacy policy](https://ghlutils.com/privacy) |
 | Source | [FordanG/vendrato-ghl-utils](https://github.com/FordanG/vendrato-ghl-utils) |
 
 ### Short description
@@ -60,7 +60,7 @@ The extension bundles its executable code. It uses API responses as data and doe
 - **Optional analysis.** When enabled, workflow JSON goes directly to OpenAI. It can contain personal information, messages, webhook URLs and other values embedded in the workflow. Review those values before enabling this feature.
 - **Browser storage.** Chrome may synchronize settings, the most recent location ID and its domain. Named shortcuts stay local to the profile and are separated by HighLevel location.
 
-Compare the release with the [privacy policy](https://ghlutils.com/privacy.html) and [Chrome's privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before certifying the data disclosures. Include optional features when evaluating each data category.
+Compare the release with the [privacy policy](https://ghlutils.com/privacy) and [Chrome's privacy fields](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before certifying the data disclosures. Include optional features when evaluating each data category.
 
 ## Build and review
 

@@ -1,0 +1,50 @@
+<div class="dark"><section class="hero shell">
+<article><h1>Find a <span>workflow</span><br>in GoHighLevel</h1>
+<p class="lead">GHL Utils is a free, open-source extension for Chrome and Edge. Type <code>/w welcome</code> to find a workflow by name. Use <code>/c</code> for contacts and <code>/a</code> for audit logs.</p>
+<div class="actions"><button class="button desktop-copy" id="copy-install" aria-live="polite" hidden>Copy install link</button><a class="button" data-download href="/ghl-utils-v{{version}}.zip" download>Download free<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a><a href="https://github.com/FordanG/vendrato-ghl-utils">View on GitHub</a></div>
+<p class="micro">Desktop only · <a href="/install">Manual ZIP install</a> · v{{version}}</p>
+
+</article><figure class="demo" aria-label="Interactive example">
+<svg style="display:none" aria-hidden="true">
+<symbol id="icon-w" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v5.5q0 2 2 2H14"/></symbol>
+<symbol id="icon-c" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 015-5h6a5 5 0 015 5v2"/></symbol>
+<symbol id="icon-a" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 119 11 9 9 0 01-8-5m8-9v5l3 2"/></symbol>
+<symbol id="icon-return" viewBox="0 0 24 24"><path d="M20 5v8q0 2-2 2H4m6-6-6 6 6 6"/></symbol>
+</svg>
+<div class="palette">
+<div class="demo-top"><span class="flex"><img src="/assets/favicon.svg" alt="" width="24" height="24">GHL Utils</span><span class="sample">Demo · Sample data</span></div>
+<div class="searchline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="command-input" role="combobox" aria-label="Try a sample command" aria-autocomplete="list" aria-controls="preview" aria-expanded="true" value="/w welcome" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="clear" aria-label="Clear search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="preview" id="preview" aria-live="polite"><noscript>Use /w welcome to search for a workflow. Turn on JavaScript to try this demo.</noscript></div>
+<div class="tap">Tap a result to see an example.</div><div class="demo-bottom"><span><kbd>↑</kbd> <kbd>↓</kbd> Select</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Clear</span></div>
+</div>
+<figcaption class="examples"><span>Try</span><button data-example="/w welcome"><code>/w</code> Workflows</button><button data-example="/c alex"><code>/c</code> Contacts</button><button data-example="/a alex"><code>/a</code> Audit logs</button></figcaption>
+</figure></section></div>
+<section class="shell split" id="features"><article><h2>What happened to that lead?</h2>
+<p>On a contact, type <code>/a</code> to open the audit log. Click a workflow ID to see its execution history filtered to that person.</p>
+<p>Looking for someone else? Use <code>/c</code> with their name. Press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Enter</kbd> to keep your current tab open.</p>
+<a href="/workflow-troubleshooting">Trace a missing workflow email</a><br><a href="/guide#commands">Search all keyboard shortcuts</a></article><table class="shortcuts"><caption class="sr">Commands to type in HighLevel</caption><tbody><tr><th scope="row"><code>/w welcome</code></th><td>Find a workflow by name</td></tr><tr><th scope="row"><code>/c alex</code></th><td>Find a contact</td></tr><tr><th scope="row"><code>/a</code></th><td>Open the current contact’s audit log</td></tr><tr><th scope="row"><code>/f &lt;id&gt;</code></th><td>Open a form by ID</td></tr><tr><th scope="row"><code>/p &lt;id&gt;</code></th><td>Open a funnel or page by ID</td></tr><tr><th scope="row"><code>/s &lt;id&gt;</code></th><td>Open a survey by ID</td></tr><tr><th scope="row"><code>/builder</code></th><td>Edit a supported page in the builder</td></tr></tbody></table></section>
+<div class="shell story"><article><h3><a href="/bulk-contact-editing">Add tags without losing existing ones</a></h3><p>Try one contact first. Review the selected records, see what changed and learn when you can undo a bulk edit.</p></article>
+<article><h3><a href="/workflow-export">Export workflows to CSV</a></h3><p>Find old booking links in email steps, compare wait times and check for missing data. A standard export works without an OpenAI key.</p></article></div>
+<section class="dark" id="shortcuts"><div class="shell split alias-sample">
+<article><h2>One shortcut for every client.</h2>
+<p>Save the welcome workflow in each location as <code>/onboard</code>. Switch accounts and use the same command to open that client’s workflow.</p>
+<a href="/guide#custom">Create a custom shortcut</a></article>
+<figure class="alias-map"><figcaption>Try switching sample locations</figcaption>
+<div class="pick"><button aria-pressed="true" data-location="North">Studio North</button><button aria-pressed="false" data-location="West">Studio West</button></div>
+<div class="mapping"><code>/onboard</code><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg><span id="destination" aria-live="polite">Welcome new leads</span></div>
+</figure>
+</div></section>
+<section class="shell split" id="faq"><div><h2>Before you install</h2><a class="more" href="/support">Get support</a></div>
+<div class="questions">
+<details><summary>What is GHL Utils?</summary><p>GHL Utils is a free, open-source extension from Vendrato for desktop Chrome and Edge. It adds keyboard shortcuts to GoHighLevel for finding workflows, opening contacts and checking audit logs.</p></details>
+<details><summary>Why did a contact miss a workflow email?</summary><p>Check whether the contact entered the workflow and reached the email action. A wait or a different branch can explain a missing send. <a href="/workflow-troubleshooting">Trace one contact step by step</a>.</p></details>
+<details><summary>Is it on the Chrome Web Store?</summary><p data-listing>GHL Utils is currently distributed through this site and GitHub. You can <a href="/install">install the free ZIP</a> on desktop Chrome or Edge now. Manual installations need manual updates.</p></details>
+<details><summary>Do I need an API key?</summary><p>Basic navigation needs only your HighLevel account. Contact tools may need a Private Integration Token. OpenAI analysis is off by default and has separate usage charges.</p></details>
+<details><summary>What can the extension see?</summary><p>GHL Utils reads the current location, page content and relevant CRM records on GoHighLevel. Keys and custom shortcuts stay in local browser storage. See <a href="/privacy">how data is used</a>, including optional AI analysis.</p></details>
+<details><summary>Does it work on custom domains?</summary><p>Yes. Open a client location in your agency’s HighLevel app and choose <strong>Turn on</strong> in the extension. <a href="/white-label-domains">Set up a white-label domain</a> or remove access later.</p></details>
+<details><summary>Can my team use it for free?</summary><p>Yes. All tools are free under the <a href="https://github.com/FordanG/vendrato-ghl-utils/blob/main/LICENSE">MIT license</a>. No signup or activation is required. Your HighLevel plan and any optional OpenAI usage are separate.</p></details>
+</div></section>
+<div class="brand-band"><section class="shell referral"><article><h2>Need help with your HighLevel setup?</h2><p>Vendrato builds the forms, pipelines and follow-ups behind your customer enquiries.</p></article>
+<a class="button" data-vendrato href="https://vendrato.com/crm/?utm_source=ghlutils.com&amp;utm_medium=referral&amp;utm_campaign=ghl_utils">Explore CRM setup<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></section></div>

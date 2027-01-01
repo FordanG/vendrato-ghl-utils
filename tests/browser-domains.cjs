@@ -4,6 +4,7 @@
 // chrome://extensions. The popup's own Turn on button then completes at once.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const verifyNewTab = require('./verify-new-tab.cjs');
 const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const extension = path.resolve(process.env.GHL_TEST_DIR || path.join(__dirname, '../build-system/dist'));
 const output = path.resolve(__dirname, '../build-system/test-results');
@@ -112,7 +113,7 @@ async function run() {
     await popup.locator('#searchInput').fill('/c ' + contact);
     await popup.keyboard.press('Enter');
     const opened = await created;
-    await opened.waitForURL(base + '/contacts/detail/' + contact);
+    await verifyNewTab(opened, base + '/contacts/detail/' + contact);
     await opened.close();
     if (!popup.isClosed()) await popup.close();
     console.log('PASS field inspector, popup location and popup navigation');

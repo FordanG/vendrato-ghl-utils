@@ -4,6 +4,13 @@
   const C = GHLCommands;
   const pattern = host => 'https://' + host + '/*';
 
+  function appHost(url) {
+    const host = C.siteHost(url);
+    if (!C.allowedHost(host)) return null;
+    // Marketing and support pages also live under gohighlevel.com.
+    return !C.officialHost(host) || host === 'app.gohighlevel.com' ? host : C.locationHost(url);
+  }
+
   async function load() {
     const {origins = []} = await chrome.permissions.getAll();
     // Ignore wildcards. Only an exact, approved domain counts as HighLevel.
@@ -13,5 +20,5 @@
     return hosts;
   }
 
-  globalThis.GHLDomains = Object.freeze({pattern, load});
+  globalThis.GHLDomains = Object.freeze({pattern, load, appHost});
 })();

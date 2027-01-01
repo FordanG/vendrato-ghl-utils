@@ -1,0 +1,59 @@
+{
+  "404": {
+    "title": "Page Not Found | GHL Utils by Vendrato",
+    "description": "Find GHL Utils guides and installation help."
+  },
+  "about": {
+    "title": "About GHL Utils | GHL Utils by Vendrato",
+    "description": "Meet Gabriel Fordan, creator of GHL Utils, an independent Chrome extension for GoHighLevel."
+  },
+  "changelog": {
+    "title": "GHL Utils Changelog | GoHighLevel Chrome Extension",
+    "description": "Review GHL Utils updates, including white-label domain access, contact editing, keyboard shortcuts and changes to workflow exports."
+  },
+  "guide": {
+    "title": "GoHighLevel Keyboard Shortcuts & Commands | GHL Utils",
+    "description": "Search the GHL Utils command list by task, name or shortcut. Open workflows, contacts and audit logs, copy record links and save shortcuts for each client."
+  },
+  "index": {
+    "title": "Free GoHighLevel Chrome Extension | GHL Utils",
+    "description": "Find workflows, inspect contacts and check audit logs in GoHighLevel. Try GHL Utils, a free open-source Chrome and Edge extension for agencies."
+  },
+  "install": {
+    "title": "Install GHL Utils in Chrome or Edge | GHL Utils by Vendrato",
+    "description": "Install the free GHL Utils extension on desktop Chrome or Edge. Download the ZIP, load the unpacked folder and verify shortcuts."
+  },
+  "privacy": {
+    "title": "Privacy and Data Use | GHL Utils by Vendrato",
+    "description": "How GHL Utils handles HighLevel records, local keys, optional AI requests, website analytics and support."
+  },
+  "support": {
+    "title": "GHL Utils Support | Fix Shortcuts, Search and Installation",
+    "description": "Fix the command palette, missing search results, installation problems and white-label access. Learn what to include when reporting a GHL Utils bug."
+  },
+  "terms": {
+    "title": "Terms of Use | GHL Utils by Vendrato",
+    "description": "GHL Utils is free, open-source software provided under the MIT license."
+  },
+  "workflow-troubleshooting": {
+    "title": "Troubleshoot Missing GoHighLevel Workflow Emails | GHL Utils",
+    "description": "Trace a single contact through GoHighLevel execution history to check trigger filters, waits, branches, failed email actions and delivery.",
+    "topic": "Workflow troubleshooting",
+    "published": "2026-12-17"
+  },
+  "workflow-export": {
+    "title": "Export GoHighLevel Workflows to CSV | GHL Utils",
+    "description": "Export one location’s workflows, find email links and delays in the CSV, and check for missing details or failed exports. No OpenAI key required.",
+    "topic": "Workflow export"
+  },
+  "bulk-contact-editing": {
+    "title": "Bulk Edit GoHighLevel Contacts and Tags | GHL Utils",
+    "description": "Add tags without replacing existing ones, review selected contacts and learn when you can stop or undo a GoHighLevel bulk edit.",
+    "topic": "Bulk contact editing"
+  },
+  "white-label-domains": {
+    "title": "Set Up GHL Utils on a White-Label HighLevel Domain",
+    "description": "Enable GoHighLevel slash commands on your agency’s own domain. Check the address, troubleshoot a missing Turn on button and remove access when needed.",
+    "topic": "White-label setup"
+  }
+}

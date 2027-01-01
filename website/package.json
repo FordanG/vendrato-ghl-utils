@@ -1,0 +1,9 @@
+{
+  "name": "ghl-utils-website",
+  "private": true,
+  "scripts": {
+    "build": "node ../build-system/build.js && python3 scripts/build.py",
+    "test": "npm run build && python3 scripts/check.py",
+    "dev": "npm run build && python3 scripts/serve.py"
+  }
+}

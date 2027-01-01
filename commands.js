@@ -157,8 +157,19 @@
       if (item && link.type !== item.type) return {error: 'This link does not match ' + item.command + '.'};
       return link;
     }
+    // A # disambiguates a short record ID from a name in the palette.
+    if (item && arg.startsWith('#')) arg = arg.slice(1);
     if (!validId(arg)) return {error: 'IDs can contain letters, numbers, hyphens and underscores.'};
     return {type: item?.type || 'workflow', id: arg, locationId};
+  }
+
+  // null means a direct command. Quoting a long, ID-like name forces lookup.
+  // Wait for the closing quote instead of searching for a partial name.
+  function nameQuery(text) {
+    const arg = text.trim().match(/^\/(?:workflow|w|contact|c|audit|a)\s+(.+)$/i)?.[1];
+    if (!arg || arg.includes('://') || arg.startsWith('#')) return null;
+    if (arg.startsWith('"')) return arg.endsWith('"') ? arg.slice(1, -1).trim() : '';
+    return validId(arg) && arg.length >= 16 ? null : arg;
   }
 
   // Preserve the argument when cycling destinations for a pasted ID.
@@ -199,14 +210,17 @@
   function rankResults(rows, query) {
     const normalize = value => String(value).trim().replace(/\s+/g, ' ').toLowerCase();
     const key = normalize(query);
-    const score = row => {
+    const counts = new Map();
+    const groups = [[], [], []];
+    for (const row of rows) {
       const title = normalize(row.title);
-      return title === key ? 0 : title.startsWith(key) ? 1 : 2;
-    };
-    return [...rows].sort((a, b) => score(a) - score(b));
+      counts.set(title, (counts.get(title) || 0) + 1);
+      groups[title === key ? 0 : title.startsWith(key) ? 1 : 2].push({row, title});
+    }
+    return groups.flat().map(({row, title}) => counts.get(title) > 1 ? {...row, duplicate: true} : row);
   }
 
   globalThis.GHLCommands = Object.freeze({
-    builtins, sections, validId, validAlias, validHost, officialHost, allowedHost, setCustomHosts, siteHost, locationHost, context, resource, buildUrl, sectionUrl, parse, suggest, complete, rankResults
+    builtins, sections, validId, validAlias, validHost, officialHost, allowedHost, setCustomHosts, siteHost, locationHost, context, resource, buildUrl, sectionUrl, parse, suggest, complete, rankResults, nameQuery
   });
 })();
